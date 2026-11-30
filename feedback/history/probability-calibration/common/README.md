@@ -2,6 +2,7 @@
 
 | Date | Lesson | Status |
 | --- | --- | --- |
+| 2026-11-30 | [A sub-cell RTP offset is trimmed with a continuous rate, measured against the pre-change engine on the same seeds](2026-11-30_103000-sub-cell-rtp-offset-uses-a-continuous-rate.md) | candidate |
 | 2026-11-30 | [A gap whose evidence is complete but whose target is a product decision needs its own status](2026-11-30_100300-evidence-complete-gap-awaiting-decider-target.md) | candidate |
 | 2026-11-30 | [Commit the contract before any exploratory probe, not only before the final tuning](2026-11-30_100200-commit-the-contract-before-any-exploratory-probe.md) | candidate |
 | 2026-11-30 | [When the reference comes from a few clusters, the effective sample is the cluster count](2026-11-30_100100-effective-sample-is-the-cluster-count-not-the-row-count.md) | candidate |
