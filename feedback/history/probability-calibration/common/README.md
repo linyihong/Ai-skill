@@ -2,6 +2,10 @@
 
 | Date | Lesson | Status |
 | --- | --- | --- |
+| 2026-11-30 | [A gap whose evidence is complete but whose target is a product decision needs its own status](2026-11-30_100300-evidence-complete-gap-awaiting-decider-target.md) | candidate |
+| 2026-11-30 | [Commit the contract before any exploratory probe, not only before the final tuning](2026-11-30_100200-commit-the-contract-before-any-exploratory-probe.md) | candidate |
+| 2026-11-30 | [When the reference comes from a few clusters, the effective sample is the cluster count](2026-11-30_100100-effective-sample-is-the-cluster-count-not-the-row-count.md) | candidate |
+| 2026-11-30 | [A reference record set filtered by its outcome is not a sample of that outcome](2026-11-30_100000-reference-records-filtered-by-outcome-are-not-a-sample.md) | candidate |
 | 2026-11-27 | [Slice the reference by capture period before pooling it into one rate](2026-11-27_170000-slice-reference-by-capture-period-before-pooling.md) | candidate |
 | 2026-11-27 | [Replay the raw reference rows through the product engine before any statistic is compared](2026-11-27_160000-replay-raw-reference-rows-through-product-engine.md) | candidate |
 | 2026-11-27 | [Reference completeness is an uncertainty the standard error does not cover](2026-11-27_150100-reference-completeness-is-uncertainty-se-does-not-cover.md) | candidate |

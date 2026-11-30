@@ -341,6 +341,13 @@ Why now：剛完成一次完整迭代（取樣機 Strategy 化 + 跨軸耦合 + 
 > | 9 取證（BONUS_WALK） | el-dorado 的開局率參照全期 0.75% 其實混了沒有結算列的日子；窗口 10-21～11-08 是 1.02%；補到官方量級會讓總返還由 0.89 升到 1.08，所以這是**產品目標決定**，不是校準誤差。Gap Ledger 只有 open／resolved／accepted_risk，沒有「證據已足、等待決策者定目標」的狀態，我把它寫成 open 並在原因註明 | 缺口 | Gap Ledger 加 `awaiting_decision`（有證據，需決策者定目標） |
 > | 10 門檻 | §4 初版門檻（3×SE 或 10%）在 8 櫃上沒有「已知正確」的對照，算不出誤報率；真正的標記全部死在定義與採集偏差（排除順序 1→2），只有 buffalo-rush 是 pack 真的偏。校正只能加帳號層級 SE 與命中率絕對門檻，仍標示為未驗證 | 觀察 | 門檻類規則需「已知正確」對照案例才能校正；先收集 |
 >
+> **新的 candidate lessons（N=1，同一 consumer；agent 依「回饋直接寫」授權直接新增）**：
+> [有結果條件過濾的參照記錄不是樣本](../../feedback/history/probability-calibration/common/2026-11-30_100000-reference-records-filtered-by-outcome-are-not-a-sample.md)；
+> [參照只來自少數個體時有效樣本是個體數](../../feedback/history/probability-calibration/common/2026-11-30_100100-effective-sample-is-the-cluster-count-not-the-row-count.md)；
+> [契約要在任何探測前 commit](../../feedback/history/probability-calibration/common/2026-11-30_100200-commit-the-contract-before-any-exploratory-probe.md)；
+> [證據齊備但目標是產品決定的缺口需要自己的狀態](../../feedback/history/probability-calibration/common/2026-11-30_100300-evidence-complete-gap-awaiting-decider-target.md)。
+> 契約／驗證器／缺口帳的承接位置仍由 owner 決定，lessons 皆標 deferred。
+>
 > **N 的計法**：同一 consumer、同一專案；不算獨立校準，ADR 計數維持 1/2。
 >
 > **成本**：取證約 9 次唯讀查詢（腳本已刪）；調參 12 組探測；驗證者一次（約 10 分鐘，3 個 50 萬手種子）；契約、紀錄、Gap Ledger 三份 YAML。契約 YAML 在 `: ` 與反引號上被解析器擋下兩次（純量未加引號），建議契約範本預設把文字欄位加引號。
