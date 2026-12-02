@@ -2,6 +2,7 @@
 
 | Date | Lesson | Status |
 | --- | --- | --- |
+| 2026-12-02 | [List the existing guards that touch the same parameters before freezing the contract gates](2026-12-02_170000-list-existing-guards-on-the-same-parameters-before-freezing-gates.md) | candidate |
 | 2026-12-02 | [Gate the distribution shape of the parameter you tune, and look for the lever whose side effect on the gated metric is zero](2026-12-02_150000-gate-the-distribution-shape-and-find-the-zero-side-effect-lever.md) | candidate |
 | 2026-11-30 | [Let the verifier draw the holdout seeds, bind each metric to one measurement path, and split independence by side](2026-11-30_163500-verifier-draws-the-holdout-seeds-and-each-metric-has-one-measurement-path.md) | candidate |
 | 2026-11-30 | [After a model correction, re-fit to the pre-correction product with a paired baseline, and size the gate to the shift](2026-11-30_110000-after-a-model-correction-the-pre-correction-product-is-the-reference.md) | candidate |
