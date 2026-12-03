@@ -26,6 +26,7 @@ system acts on stale reality
 - `stale_feature_flag`: a cached flag value controls behavior after rollout state changed.
 - `stale_session_projection`: session-derived UI or data state remains visible after session refresh, logout, or identity switch.
 - `stale_security_evidence`: a past security audit conclusion ("this endpoint is not vulnerable to IDOR") stays trusted after a shared security control it depended on changed, even though the endpoint file itself is unchanged. Invalidation contract: [`analysis/security/security-coverage-ledger.md`](../../../analysis/security/security-coverage-ledger.md).
+- `stale_version_stamped_cache`: a cache reused while an application-maintained version number is unchanged keeps serving old values when a writer forgets to bump the version, a raw SQL write bypasses the ORM interceptor that bumps it, or the cached value depends on a source the version does not cover. Invalidation contract: list every writer and where it bumps the version; give unversioned sources a lifetime with a stated maximum lateness; test each trigger. Candidate sources: [version-stamped cache writers](../../../feedback/history/development-guidance/common/2026-12-03_090610-version-stamped-cache-depends-on-every-writer.md), [raw SQL bypasses interceptors](../../../feedback/history/development-guidance/common/2026-12-03_090640-raw-sql-bypasses-orm-interceptors-and-version.md).
 
 ## Rule
 

@@ -93,6 +93,26 @@ db.execute(sql)
 
 四項中三項可在 PR 階段靜態抓到，這是 ROI 最高的投資。對應的 reviewer checklist 機械化見 [`validation/scenarios/software-delivery/ai-codegen-perf-risk-checklist.yaml`](../../validation/scenarios/software-delivery/ai-codegen-perf-risk-checklist.yaml)。
 
+## 資料存取放大（補充：ORM 與交易邊界）
+
+上面四項之外，ORM 程式碼還有幾種同樣「小資料測試全過、正式環境卡死」的形狀：
+
+| 形狀 | 為什麼測試看不到 | 最便宜的 detection | 驗證方法 |
+|---|---|---|---|
+| 預先載入集合時，主表寬欄位在每列明細重複（傳輸量 = 寬欄位 × 明細數） | fixture 主表窄、明細少 | 靜態檢查：每個預先載入集合的查詢都要明寫單一查詢或分開查，既有違規記為只能變少的 baseline | 記錄實際 SQL，斷言寬欄位不與明細表同一條 SQL；修改前要紅 |
+| 逐筆短交易各自重算整單（N+1 的變形）；以交易為鍵的快取永遠不命中 | 測試在一個交易內呼叫多次，不是真實的交易邊界 | 審查時問「呼叫端一筆一個交易／scope 嗎」 | 以真實交易邊界跑 n 筆，數整單讀取次數不隨 n 增加 |
+| 以串流或事件化「修」卡在鎖上的慢 | 測試不量鎖持有時間 | 先把根因分成傳得多／算得多／等得久 | 量鎖持有時間與查詢次數；串流功能看記憶體峰值是否隨筆數成長 |
+| 效能修正本身引入的正確性風險：版本號快取漏了寫入者、改用手寫 SQL 繞過 ORM 攔截器（稽核欄與版本號不更新） | 測試只驗「第二次命中」或結果正確 | 快取旁列出寫入者清單；靜態檢查要求就地 SQL 寫理由、禁止動態 SQL 文字（ratchet baseline） | 對每種作廢觸發各寫一個測試；手寫寫入後斷言版本號與稽核欄有變 |
+
+共通點：要用**查詢次數與 SQL 形狀**當斷言，而不是只看結果正確。
+
+Sources：
+[ORM 集合載入重複寬欄位](../../feedback/history/development-guidance/common/2026-12-03_090600-orm-collection-include-repeats-wide-parent-columns.md)、
+[逐筆交易重算整單](../../feedback/history/development-guidance/common/2026-12-03_090620-per-item-transactions-rederive-whole-aggregate.md)、
+[串流救不了鎖](../../feedback/history/development-guidance/common/2026-12-03_090630-streaming-does-not-fix-lock-bound-slowness.md)、
+[版本號快取依賴每個寫入者](../../feedback/history/development-guidance/common/2026-12-03_090610-version-stamped-cache-depends-on-every-writer.md)、
+[手寫 SQL 繞過攔截器](../../feedback/history/development-guidance/common/2026-12-03_090640-raw-sql-bypasses-orm-interceptors-and-version.md)。
+
 ## Related
 
 - [`ai-codegen-defect-distribution.md`](ai-codegen-defect-distribution.md) — 量化資料
