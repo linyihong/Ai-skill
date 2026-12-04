@@ -265,6 +265,7 @@ internal_helper_allowlist:
     - formatDirtyGitRepoReport
     - hookGitOutput
     - blockStopHookMissingAssistantText
+    - envWithoutGitRepoVars  # pure env filter for the pre-push `go test` child; keeps fixture git calls off the hook repository
     - isCursorNonFinalToolResponse
     - hasBootstrapAcknowledgement
     - isCursorStopPayload

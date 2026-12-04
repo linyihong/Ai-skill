@@ -3498,6 +3498,10 @@ func runPrePushHook(result Result, root string) Result {
 	result.Checks = append(result.Checks, githubWorkflowHistoryCheck(root))
 	cmd := exec.Command("go", "test", "./...")
 	cmd.Dir = filepath.Join(root, "scripts", "ai-skill-cli")
+	// Tests build throwaway git repositories. Run from a linked worktree, git exports
+	// GIT_DIR (the worktree's admin dir) to the hook; if the tests inherited it, their
+	// `git config` calls would rewrite this repository's shared .git/config.
+	cmd.Env = envWithoutGitRepoVars(os.Environ())
 	output, err := cmd.CombinedOutput()
 	if err != nil {
 		result.Status = "blocked"
@@ -3842,4 +3846,38 @@ func existingHookTargets(targetDir string, hooks []string) []string {
 	}
 	sort.Strings(conflicts)
 	return conflicts
+}
+
+// gitRepoEnvVars are the variables git exports to hooks that pin every git command in
+// the process tree to the hook's repository. A child that builds its own repositories
+// must not inherit them.
+var gitRepoEnvVars = []string{
+	"GIT_DIR",
+	"GIT_WORK_TREE",
+	"GIT_INDEX_FILE",
+	"GIT_COMMON_DIR",
+	"GIT_PREFIX",
+	"GIT_OBJECT_DIRECTORY",
+	"GIT_ALTERNATE_OBJECT_DIRECTORIES",
+	"GIT_NAMESPACE",
+	"GIT_QUARANTINE_PATH",
+}
+
+// envWithoutGitRepoVars returns env (KEY=value entries) without the repository-pinning git variables.
+func envWithoutGitRepoVars(env []string) []string {
+	out := make([]string, 0, len(env))
+	for _, entry := range env {
+		key, _, _ := strings.Cut(entry, "=")
+		drop := false
+		for _, name := range gitRepoEnvVars {
+			if key == name {
+				drop = true
+				break
+			}
+		}
+		if !drop {
+			out = append(out, entry)
+		}
+	}
+	return out
 }

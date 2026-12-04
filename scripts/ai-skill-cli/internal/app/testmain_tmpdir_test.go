@@ -27,6 +27,15 @@ func TestMain(m *testing.M) {
 		fmt.Fprintln(os.Stderr, "TestMain: os.TempDir() not redirected:", os.TempDir())
 		os.Exit(1)
 	}
+	// Tests create their own git repositories. Under a hook run from a linked worktree git
+	// exports GIT_DIR to the process tree; left in place, fixture `git config` calls would
+	// rewrite the real repository's shared .git/config (bare, hooksPath, identity).
+	for _, name := range gitRepoEnvVars {
+		if err := os.Unsetenv(name); err != nil {
+			fmt.Fprintln(os.Stderr, "TestMain: unset", name+":", err)
+			os.Exit(1)
+		}
+	}
 	code := m.Run()
 	_ = os.RemoveAll(dir)
 	os.Exit(code)
