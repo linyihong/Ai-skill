@@ -1,4 +1,4 @@
-version=repo-030b5551
-source_commit=030b5551380f6901290d3df026543fd3b3ad2feb
-built_at=2026-12-04T08:15:51Z
+version=repo-a05e8ed3
+source_commit=a05e8ed35f59fdce0500b4373c0b0553940111a1
+built_at=2026-12-04T08:20:31Z
 targets=windows/amd64,darwin/amd64,darwin/arm64,linux/amd64,linux/arm64
