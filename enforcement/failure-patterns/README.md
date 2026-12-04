@@ -60,6 +60,7 @@
 | [Fix shape chosen from what exists, not the contract](fix-shape-chosen-from-what-exists-not-the-contract.md) | `traceability-gap` | candidate | 防止 agent 從現成品反推該有的語意：重用一個功能相近的端點／方法最省事，但契約規定的語意（是否立即生效、可否取消、成功的定義）不同，而該差異無編譯錯誤、無測試失敗、演示時看起來正常。含四個變體：立即寫入 vs 填草稿；空集合被當成「建議為零」而覆蓋設定；單一泛用錯誤碼取代可區分原因；靜默成功的 no-op 讓按鈕看似有效。要求：先讀契約再挑手段；語意不符時新增正確入口而非遷就；區分「無結果」與「空結果」；不支援的操作要失敗；多模式（Mock／Real）語意一致本身即契約的一部分。 |
 | [Acceptance clause verifiable only during the slice](acceptance-clause-verifiable-only-during-the-slice.md) | `validation-gap` | candidate | 防止轉換型切片寫下「轉換前後等價，機械驗證」而該比對的另一側正是切片要移除的東西：完成後比對無對象，檢查或被改寫為更弱的斷言（檔名仍讓人以為保證還在）或靜默變成空轉恆綠，而驗收文字仍寫著「已機械驗證」。日後讀者會假設有常駐守衛 —— 它不存在也無法存在。要求：撰寫 brief 時把此類條款標為 `transitional` 並**指名接手的常駐不變式**，明說兩者不是同一件事；一次性證據連同發現的分歧寫入執行紀錄；不得為保留檢查而弱化它並沿用原名；關閉時複查每個 `transitional` 條款。 |
 | [First consumer names a shared capability after itself](first-consumer-names-a-shared-capability-after-itself.md) | `source-of-truth-duplication` | candidate | 防止機制性能力（分區／保留、重試、匯出、排程）以其第一個使用者命名並把表名寫死在 routine 內：能力通用而命名不通用，第二個使用者出現時通用化成本已落在**已上線的資料結構與運維程序**上，只剩「遷移活資料」「並存兩套」「第二方自建」三條路。與過早抽象的差別在**時序證據** —— 前提是第二個使用者已可指名（另一張表的鍵已為同一目的預備成同形狀、另一份計畫已在排程）。要求：判定機制 vs 領域邏輯；找第二個使用者的既有證據；有具名證據時收參數並用中性命名（第一個使用者只是第一個註冊對象）；兩邊都估成本；把判定與理由寫成決策，避免接手者把中性介面改回專屬。 |
+| [Policy gate narrower than stated rule](policy-gate-narrower-than-stated-rule.md) | `validation-gap` / `rule-without-executor` | candidate | 防止書面規則寫「一律禁止」但機械閘門只掃子集，或 public docs 仍洩漏 private validation 路徑／指令；閘門綠燈被誤讀成規則已遵守。要求閘門集合＝規則集合、對每個名稱做會紅 mutation、清掉 public 文件洩漏，多 surface 時明確解析每個 surface／facade。 |
 
 ## 維護
 
