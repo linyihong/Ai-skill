@@ -85,3 +85,7 @@ If `completed` or `verified` is unknown, narrow the completion claim or mark the
 3. 將已驗證的指引提升到結構化資料夾、檢查清單或此工作流程中。
 
 如果課程來自 APK 分析，將分析方法保留在 `analysis/apk/` 或 `workflow/apk-analysis/` 中，將開發行動保留在此處。
+
+## 推送門禁與遠端前進
+
+- 推送被拒或門禁失敗時，先 fetch 並確認遠端多出的提交範圍：只 rebase 自己未推送的提交，不強推、不用 `--no-verify` 略過門禁；門禁失敗先在遠端 tip 獨立重跑同一檢查以確認歸屬，只做可被機械檢查證明的最小修正，並寫明來源。來源：[2026-12-08 推送門禁與遠端前進的教訓](../../feedback/history/development-guidance/common/2026-12-08_080000-push-gate-races-remote-and-teammate-blocks.md)。
