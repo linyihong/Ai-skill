@@ -21,6 +21,8 @@
 | [2026-10-15_120000-now-is-transaction-start-use-clock-timestamp-for-age-gates.md](2026-10-15_120000-now-is-transaction-start-use-clock-timestamp-for-age-gates.md) | candidate | now() is the transaction start; age gates need clock_timestamp() | An old open transaction back-dates now(); stamp gates with clock_timestamp() and test with a held-open transaction |
 | [2026-10-08_143000-translation-repair-loop-governance-not-actor.md](2026-10-08_143000-translation-repair-loop-governance-not-actor.md) | candidate | Translation Repair Loop：校正屬 Governance | Actor 只 Selection／Repair；Failure Evidence→known local／unknown escalate；telemetry≠成功率 |
 | [2026-10-07_125417-native-model-load-known-case-first.md](2026-10-07_125417-native-model-load-known-case-first.md) | candidate | 原生模型載入先比對既有案例 | 階段／堆疊／版本指紋→最小隔離驗證；讀取、生成、產品驗收分開 |
+| [2026-12-07_143100-dependency-closure-misses-indirect-invocation.md](2026-12-07_143100-dependency-closure-misses-indirect-invocation.md) | candidate | 依賴閉包只看字面路徑會漏掉間接啟動的檔案 | 收窄閉包前先列出套件 script、CI、manifest 等間接啟動點並當成種子；每個排除項寫理由 |
+| [2026-12-07_143400-narrowing-needs-complement-walk-not-hand-picked-list.md](2026-12-07_143400-narrowing-needs-complement-walk-not-hand-picked-list.md) | candidate | 收窄集合後要機械地走完補集，不只檢查手挑清單 | 用程式算補集、逐項給理由、每類做突變、由獨立審查者推翻；空轉斷言要移除 |
 | `2026-10-06_090000-pipeline-behaviour-needs-host-level-test.md` | candidate | Pipeline behaviour needs a host-level test, not a component test | A correct middleware can still lose to another layer in the real order; assert host-level logs and status |
 | `2026-10-05_171500-land-cancellation-on-a-chosen-db-statement.md` | candidate | Land a cancellation on a chosen database statement, including COMMIT | Lock the statement (or delay COMMIT with a deferred trigger), cancel with a short timeout, read back and retry |
 | `2026-10-05_103000-hook-env-leaks-into-fixture-repos.md` | candidate | Hook environment leaks into fixture repositories | Gate fixtures that spawn git must strip GIT_* and orchestrator flags; hooks redirect or silence them |
@@ -96,7 +98,7 @@
 | `2026-09-30_081600-ocr-recognition-lang-must-not-erase-latin-word-boundaries.md` | candidate | OCR recognition language must not erase Latin word boundaries | `recognition_language`≠`observed_script`；Latin 單框無空格要 boundary／derived，不可因 ch 路徑刪空格或覆蓋 raw |
 | `2026-10-01_090000-ocr-join-token-seam-not-cumulative-script.md` | candidate | OCR join must use token seam not cumulative script | parts 已切、derived 黏：Latin\|Latin 必空格；禁止 cumulative mixed 否決；parts 不可被 text 覆蓋 |
 
-Total: 72
+Total: 74
 
 2026-10-26：已覆核 10/16–10/26 的本分類條目，補齊抽象化邊界與來源指標；candidate 狀態不因文字整理或入口接線而提升。
 

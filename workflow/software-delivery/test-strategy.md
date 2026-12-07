@@ -199,3 +199,7 @@ Mutation testing 是測試有效性檢查，不是 coverage KPI。當變更涉�
 
 完整原則見 [`intelligence/engineering/development/test-first-framework-upgrade.md`](../../intelligence/engineering/development/test-first-framework-upgrade.md)；
 對應 validation scenario [`validation/scenarios/failure-derived/test-first-for-framework-upgrades-v1.yaml`](../../validation/scenarios/failure-derived/test-first-for-framework-upgrades-v1.yaml)。
+
+## 依賴閉包與間接啟動
+
+- 建立或收窄依賴閉包（快取鍵、影響範圍）前，先列出執行鏈的間接啟動點（套件 script、CI 設定、manifest、shell 串接）並當成種子；只看字面路徑與 import 會漏掉它們。每個排除項寫明理由，斷言從來源動態推導。來源：[依賴閉包漏掉間接啟動的檔案](../../feedback/history/development-guidance/common/2026-12-07_143100-dependency-closure-misses-indirect-invocation.md)。

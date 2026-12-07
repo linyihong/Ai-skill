@@ -54,6 +54,7 @@
 
 ## Test Strategy（測試策略）
 
+- 收窄任何集合（依賴閉包、快取鍵輸入、允許清單）後：用程式算出補集、逐項給排除理由、對每一類被移除的項目做突變，並由沒有參與收窄的審查者嘗試推翻；手寫的「應包含／不應包含」名單只證明作者想到的情況。來源：[依賴閉包收窄的補集檢查](../../../feedback/history/development-guidance/common/2026-12-07_143400-narrowing-needs-complement-walk-not-hand-picked-list.md)。
 - 既有/舊有行為對受影響路徑有回歸覆蓋。
 - 新或變更的行為在生產程式碼之前有 BDD scenarios。
 - 新程式碼在可行時在實作之前有 failing unit、contract、property、integration 或 executable spec 覆蓋。
