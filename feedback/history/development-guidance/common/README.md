@@ -100,8 +100,9 @@
 | `2026-09-29_132500-same-lang-skip-must-block-pretranslate-cache.md` | candidate | Same-lang skip must block pretranslate cache (OCR Latin junk) | `skip_translate`／源≈目標時必須短路整集預譯與 `translations/{lang}` 寫入；不可只靠 per-line detect，否則 OCR 拉丁垃圾會被當成外語翻譯 |
 | `2026-09-30_081600-ocr-recognition-lang-must-not-erase-latin-word-boundaries.md` | candidate | OCR recognition language must not erase Latin word boundaries | `recognition_language`≠`observed_script`；Latin 單框無空格要 boundary／derived，不可因 ch 路徑刪空格或覆蓋 raw |
 | `2026-10-01_090000-ocr-join-token-seam-not-cumulative-script.md` | candidate | OCR join must use token seam not cumulative script | parts 已切、derived 黏：Latin\|Latin 必空格；禁止 cumulative mixed 否決；parts 不可被 text 覆蓋 |
+| [2026-12-09_153000-scoped-precommit-must-clear-stale-scope-env.md](2026-12-09_153000-scoped-precommit-must-clear-stale-scope-env.md) | candidate | Scoped pre-commit must clear stale scope env vars | 依變更設定範圍環境變數前必須先清除整組 `SCOPE_ENV_KEYS`，否則退回全量時會沿用外層殘留範圍而漏編 |
 
-Total: 75
+Total: 76
 
 2026-10-26：已覆核 10/16–10/26 的本分類條目，補齊抽象化邊界與來源指標；candidate 狀態不因文字整理或入口接線而提升。
 
