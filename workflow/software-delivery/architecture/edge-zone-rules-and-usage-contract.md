@@ -41,12 +41,30 @@ Agent 提案前先查：本 zone／方案實際允許什麼；失敗時把平台
 
 Deploy 後：長 `s-maxage` 必須搭配 **purge 或 content-hash**（見 deploy 讀回薄章）。
 
+## 用量歸因（限流／加規則前必做）
+
+Zone 總圖「很多請求／很多 404／同 URL 狂 POST」**不能**直接換成限流提案。先填歸因，再決定動哪一層：
+
+| 常見主峰 | 通常含義 | 正確動作 |
+| --- | --- | --- |
+| `POST` 平台保留路徑（如 `/cdn-cgi/*` RUM）且多為 204 | Web Analytics／Browser Insights；**不進 Worker** | 關平台分析或接受；**不要**佔 rate-limit 槽 |
+| 媒體／物件 **CDN host** 上 404 | 死鏈、缺物化、探針；不算店面 script | 物化／可見性／死鏈治理；不限流店面 Worker |
+| Cache API／內部 purge 噪音 | 非 eyeball | 用量腳本過濾 `requestSource`；不當刮取 |
+| 店面 Worker 路徑上同 IP 短窗 403／429 暴衝 | 可能 SCRAPE | observe→enforce；合併進**唯一** rate-limit expression |
+| 低量 GET 換 ID 404（已有 WAF／負向快取） | 輕探針 | 維持閘道＋neg-cache；不新開限流幻想 |
+| SPA `sendBeacon` 打**自家** telemetry API | 產品計次（常有日／指紋 debounce） | 與平台 RUM 分列；改產品契約而非當 bot 限流 |
+
+**稀缺槽規則：** 方案常只能一條 rate-limit → expression 只合併「已證實進 Worker 的刮取＋必要管理探測」。歸因後若主峰是 RUM／CDN，回覆「不限流」並指向上表，而不是湊一條 404 規則。
+
+細節 lesson：[`2026-12-15_165801-zone-analytics-attribution-before-rate-limit.md`](../../../feedback/history/development-guidance/common/2026-12-15_165801-zone-analytics-attribution-before-rate-limit.md)。
+
 ## Agent checklist
 
 ```text
 [ ] 變更腳本：冪等、保 siblings、失敗印手動步驟
 [ ] 方案限制已查（條數／period／matches）；expression 可部署
-[ ] 限流：先 observe 再 enforce；未誤傷搜尋／播放等熱路徑
+[ ] 限流前：host×path×status 歸因（RUM／CDN／Worker 分列）
+[ ] 限流：先 observe 再 enforce；未誤傷搜尋／播放等熱路徑；未把槽位燒在 RUM／CDN 404
 [ ] 用量報告：2xx／403／429 分列；改造前後可對照
 [ ] 抽樣 curl／請求區分邊緣 Block vs Worker 空 body 閘道
 [ ] 刮取快照不進 git；共用文件無 host／IP／token

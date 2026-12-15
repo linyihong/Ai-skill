@@ -2,6 +2,8 @@
 
 | 檔名 | Status | 標題 | 一句話摘要 |
 |------|--------|------|-----------|
+| [2026-12-15_165815-telemetry-stats-bot-exclusion-multi-layer.md](2026-12-15_165815-telemetry-stats-bot-exclusion-multi-layer.md) | candidate | 統計剔爬蟲：寫入＋同步＋讀取三層 | 閘道≠統計乾淨；拒 UA／標記／後台預設排除；「其他」先分解析缺口與空 UA |
+| [2026-12-15_165801-zone-analytics-attribution-before-rate-limit.md](2026-12-15_165801-zone-analytics-attribution-before-rate-limit.md) | candidate | Zone 用量歸因先於限流 | 平台 RUM／CDN 404 不當 Worker 刮取；稀缺 rate-limit 槽留給已證實進 script 的暴衝 |
 | [2026-12-15_100109-edge-deploy-secrets-and-theme-merges.md](2026-12-15_100109-edge-deploy-secrets-and-theme-merges.md) | candidate | Edge：補齊 deploy／secrets；中價值依主題併入 | Deploy＋purge 讀回；機密／連線分層；bot-gate→cost、方案限制→zone、衍生物→物化 |
 | [2026-12-15_094721-edge-cdn-visibility-materialize-zone-ops-contracts.md](2026-12-15_094721-edge-cdn-visibility-materialize-zone-ops-contracts.md) | candidate | Edge CDN：可見性閘、物化分界、區域規則／用量契約 | 綁公開域名前 deny 內部前綴；物化讀 CDN 寫 Worker；規則冪等＋observe→enforce；用量拆 2xx／403／429 |
 | [2026-12-15_093925-edge-worker-cdn-invocation-cost-playbook.md](2026-12-15_093925-edge-worker-cdn-invocation-cost-playbook.md) | candidate | Edge Worker／CDN：先拆層再砍 invocation | 公開靜態／SPA→Assets／CDN；金鑰留 Worker；閘道 403 仍計費→邊緣 WAF／限流；量測拆 2xx／403／429；窄規則＝壞 UA 且無裝置 cookie |

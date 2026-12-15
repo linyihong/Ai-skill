@@ -67,6 +67,8 @@ Agent 或人類在下列情境應先讀本篇再動手：
 [ ] SPA：Assets-first？HTML Cache-Control + deploy purge？
 [ ] 金鑰／登入／裝置閘道是否仍只經 Worker（未進公開 CDN）
 [ ] 刮取：假路徑 WAF？rate-limit observe→enforce？窄 UA+cookie AND？
+[ ] 限流前歸因：平台 RUM／CDN 404／Worker 刮取已分列？（見 zone 契約「用量歸因」）
+[ ] 第一方統計：寫入拒爬蟲＋同步標記＋後台預設排除？（閘道≠統計已乾淨）
 [ ] 文件／ops 腳本：冪等 upsert、手動 Dashboard 後備、勿寫 secrets 進 git
 [ ] 驗證：部署後抽樣 curl（壞 UA→邊緣 403；好 UA 無 cookie→Worker 閘道；帶 cookie→業務路徑）
 ```
@@ -106,6 +108,8 @@ Agent 或人類在下列情境應先讀本篇再動手：
 
 ## Related feedback
 
+- [Zone 用量歸因先於限流；平台 RUM／CDN 404 不當 Worker 刮取](../../../feedback/history/development-guidance/common/2026-12-15_165801-zone-analytics-attribution-before-rate-limit.md)（candidate）
+- [訪問／播放統計剔爬蟲要寫入＋同步＋讀取三層](../../../feedback/history/development-guidance/common/2026-12-15_165815-telemetry-stats-bot-exclusion-multi-layer.md)（candidate）
 - [Edge：補齊 deploy／secrets；中價值依主題併入](../../../feedback/history/development-guidance/common/2026-12-15_100109-edge-deploy-secrets-and-theme-merges.md)（candidate）
 - [Edge CDN：可見性閘、物化分界、區域規則／用量契約](../../../feedback/history/development-guidance/common/2026-12-15_094721-edge-cdn-visibility-materialize-zone-ops-contracts.md)（candidate）
 - [Edge Worker／CDN：先拆層再砍 invocation；403 髒流量邊緣擋](../../../feedback/history/development-guidance/common/2026-12-15_093925-edge-worker-cdn-invocation-cost-playbook.md)（candidate）
