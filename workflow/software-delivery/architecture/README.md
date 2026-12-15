@@ -18,6 +18,9 @@
 - [`architecture-minimality-principle.md`](architecture-minimality-principle.md)
 - [`architecture-overengineering-detection.md`](architecture-overengineering-detection.md)
 - [`edge-worker-cdn-cost-playbook.md`](edge-worker-cdn-cost-playbook.md) — Workers／CDN 分層、SPA Assets-first、邊緣擋髒流量（invocation 成本）；SQL rows 配額見 development-guidance feedback 姊妹篇
+- [`edge-cdn-visibility-gate.md`](edge-cdn-visibility-gate.md) — 公開／內部可見性；綁 CDN 前 deny
+- [`edge-cdn-materialize-read-write-boundary.md`](edge-cdn-materialize-read-write-boundary.md) — 物化寫物件、讀 CDN、密鑰不進公開 JSON
+- [`edge-zone-rules-and-usage-contract.md`](edge-zone-rules-and-usage-contract.md) — 邊緣規則冪等變更與用量拆帳驗證
 
 ## 輸出
 

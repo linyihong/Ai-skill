@@ -18,4 +18,5 @@
 ## Related feedback
 
 - [Edge Worker／CDN：先拆層再砍 invocation](../../../feedback/history/development-guidance/common/2026-12-15_093925-edge-worker-cdn-invocation-cost-playbook.md) — 少做多餘 Worker-first／公開桶誤放敏感資源（candidate）；方法正文見 [`edge-worker-cdn-cost-playbook.md`](edge-worker-cdn-cost-playbook.md)。
+- [Edge CDN：可見性閘、物化分界、區域規則／用量契約](../../../feedback/history/development-guidance/common/2026-12-15_094721-edge-cdn-visibility-materialize-zone-ops-contracts.md) — 綁域名前閘門與 ops 契約（candidate）。
 - [Edge SQL 配額：hot／full 分離與 cache 預熱](../../../feedback/history/development-guidance/common/2026-12-15_093500-edge-sql-quota-cut-hot-full-cache-warm.md) — 避免多餘 dual-write、全窗重彙總與 cache 全清（candidate）。

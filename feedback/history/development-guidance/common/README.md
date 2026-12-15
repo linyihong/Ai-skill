@@ -2,6 +2,7 @@
 
 | 檔名 | Status | 標題 | 一句話摘要 |
 |------|--------|------|-----------|
+| [2026-12-15_094721-edge-cdn-visibility-materialize-zone-ops-contracts.md](2026-12-15_094721-edge-cdn-visibility-materialize-zone-ops-contracts.md) | candidate | Edge CDN：可見性閘、物化分界、區域規則／用量契約 | 綁公開域名前 deny 內部前綴；物化讀 CDN 寫 Worker；規則冪等＋observe→enforce；用量拆 2xx／403／429 |
 | [2026-12-15_093925-edge-worker-cdn-invocation-cost-playbook.md](2026-12-15_093925-edge-worker-cdn-invocation-cost-playbook.md) | candidate | Edge Worker／CDN：先拆層再砍 invocation | 公開靜態／SPA→Assets／CDN；金鑰留 Worker；閘道 403 仍計費→邊緣 WAF／限流；量測拆 2xx／403／429；窄規則＝壞 UA 且無裝置 cookie |
 | [2026-12-15_093500-edge-sql-quota-cut-hot-full-cache-warm.md](2026-12-15_093500-edge-sql-quota-cut-hot-full-cache-warm.md) | candidate | Edge SQL 配額：hot／full 分離與 cache 預熱 | 先量測 rows read／written；事件進分析流、SQL 只收彙總；hot 碰活躍 key、devices 元資料延到 full；統計 cache 寫入預熱勿每次 evict；列表 join 當日事實表 |
 | [2026-12-08_164000-batch-locks-reloads-and-reads-inside-transactions.md](2026-12-08_164000-batch-locks-reloads-and-reads-inside-transactions.md) | candidate | Batch locks, reloads and reads inside lock-holding transactions | Keep lock order with sorted batch SQL (`ANY`+`ORDER BY` / `unnest WITH ORDINALITY`), detach only `Unchanged` before one post-lock query instead of per-row `ReloadAsync`, batch reads into lookups, mark intentional per-item tx with `// loop-query:`, and ratchet `DB_CALL_IN_LOOP` |

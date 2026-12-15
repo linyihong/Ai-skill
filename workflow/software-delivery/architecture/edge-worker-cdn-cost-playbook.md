@@ -71,6 +71,14 @@ Agent 或人類在下列情境應先讀本篇再動手：
 [ ] 驗證：部署後抽樣 curl（壞 UA→邊緣 403；好 UA 無 cookie→Worker 閘道；帶 cookie→業務路徑）
 ```
 
+## 配套薄章（依任務開）
+
+| 任務 | 文件 |
+| --- | --- |
+| 綁公開 CDN／內部前綴是否洩漏 | [`edge-cdn-visibility-gate.md`](edge-cdn-visibility-gate.md) |
+| DB→物件物化、讀 CDN、密鑰不進公開 JSON | [`edge-cdn-materialize-read-write-boundary.md`](edge-cdn-materialize-read-write-boundary.md) |
+| WAF／限流怎麼改、用量怎麼驗 | [`edge-zone-rules-and-usage-contract.md`](edge-zone-rules-and-usage-contract.md) |
+
 ## 與 SQL 配額篇的關係
 
 | 主題 | 文件 |
@@ -83,5 +91,6 @@ Agent 或人類在下列情境應先讀本篇再動手：
 
 ## Related feedback
 
+- [Edge CDN：可見性閘、物化分界、區域規則／用量契約](../../../feedback/history/development-guidance/common/2026-12-15_094721-edge-cdn-visibility-materialize-zone-ops-contracts.md)（candidate）
 - [Edge Worker／CDN：先拆層再砍 invocation；403 髒流量邊緣擋](../../../feedback/history/development-guidance/common/2026-12-15_093925-edge-worker-cdn-invocation-cost-playbook.md)（candidate）
 - [Edge SQL 配額：hot／full 分離與 cache 預熱](../../../feedback/history/development-guidance/common/2026-12-15_093500-edge-sql-quota-cut-hot-full-cache-warm.md)（candidate）
