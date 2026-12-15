@@ -14,3 +14,7 @@
 ## 降級規則
 
 若找不到明確 invariant、lifecycle、integration 或 team evidence，降級為 DDD Lite、feature module 或 simple service layer。
+
+## Related feedback
+
+- [Edge SQL 配額：hot／full 分離與 cache 預熱](../../../feedback/history/development-guidance/common/2026-12-15_093500-edge-sql-quota-cut-hot-full-cache-warm.md) — 避免多餘 dual-write、全窗重彙總與 cache 全清（candidate）。
