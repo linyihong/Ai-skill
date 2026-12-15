@@ -17,6 +17,7 @@
 - [`architecture-decision-framework.md`](architecture-decision-framework.md)
 - [`architecture-minimality-principle.md`](architecture-minimality-principle.md)
 - [`architecture-overengineering-detection.md`](architecture-overengineering-detection.md)
+- [`edge-worker-cdn-cost-playbook.md`](edge-worker-cdn-cost-playbook.md) — Workers／CDN 分層、SPA Assets-first、邊緣擋髒流量（invocation 成本）；SQL rows 配額見 development-guidance feedback 姊妹篇
 
 ## 輸出
 

@@ -87,7 +87,8 @@ Serverless SQL（例如 Cloudflare D1 Free）常以「每日 rows read／rows wr
 
 #### Promotion Target
 
-- `workflow/software-delivery/architecture/architecture-minimality-principle.md`（避免多餘 dual-write／重彙總；日後可拆 edge-cost checklist）
+- `workflow/software-delivery/architecture/architecture-minimality-principle.md`（避免多餘 dual-write／重彙總）
+- `workflow/software-delivery/architecture/edge-worker-cdn-cost-playbook.md`（姊妹：Worker invocation／CDN／WAF；SQL 配額與 invocation 分開處理）
 - `intelligence/engineering/economics/responsive-cost-curve.md`（成本壓力何時該早處理）
 
 #### Promotion Record
