@@ -71,13 +71,28 @@ Agent 或人類在下列情境應先讀本篇再動手：
 [ ] 驗證：部署後抽樣 curl（壞 UA→邊緣 403；好 UA 無 cookie→Worker 閘道；帶 cookie→業務路徑）
 ```
 
+## 附錄：裝置／UA 閘道（Bot-gate）與 Assets-first
+
+主題歸本 playbook（流量衛生），不另開大章。
+
+| 層 | 行為 |
+| --- | --- |
+| **壞／空／工具 UA** | Worker 可硬拒（空 body 403）——**仍計 invocation**；大宗應再加邊緣 WAF |
+| **裝置 cookie／指紋** | API／資料路徑缺 cookie → 拒；SPA 啟動時寫入 |
+| **Assets-first 之後** | HTML **不再**跑 Worker，首次 visit 的「HTML JS challenge」常失效；不要當唯一防線 |
+| **邊緣窄規則** | 壞 UA **且** 無 cookie（AND）才 Block；好 UA 無 cookie 仍可落到 Worker 閘道 |
+
+與 [`edge-zone-rules-and-usage-contract.md`](edge-zone-rules-and-usage-contract.md) 的「由窄到寬」一致：先假路徑與 AND，再考慮收緊限流。
+
 ## 配套薄章（依任務開）
 
 | 任務 | 文件 |
 | --- | --- |
 | 綁公開 CDN／內部前綴是否洩漏 | [`edge-cdn-visibility-gate.md`](edge-cdn-visibility-gate.md) |
-| DB→物件物化、讀 CDN、密鑰不進公開 JSON | [`edge-cdn-materialize-read-write-boundary.md`](edge-cdn-materialize-read-write-boundary.md) |
-| WAF／限流怎麼改、用量怎麼驗 | [`edge-zone-rules-and-usage-contract.md`](edge-zone-rules-and-usage-contract.md) |
+| DB→物件物化、讀 CDN、密鑰不進公開 JSON；衍生物／URL 改寫 | [`edge-cdn-materialize-read-write-boundary.md`](edge-cdn-materialize-read-write-boundary.md) |
+| WAF／限流怎麼改、方案限制、用量怎麼驗 | [`edge-zone-rules-and-usage-contract.md`](edge-zone-rules-and-usage-contract.md) |
+| Deploy＋purge／版本化讀回 | [`edge-deploy-purge-readback.md`](edge-deploy-purge-readback.md) |
+| 機密／連線分層 | [`edge-secrets-and-connection-layering.md`](edge-secrets-and-connection-layering.md) |
 
 ## 與 SQL 配額篇的關係
 
@@ -91,6 +106,7 @@ Agent 或人類在下列情境應先讀本篇再動手：
 
 ## Related feedback
 
+- [Edge：補齊 deploy／secrets；中價值依主題併入](../../../feedback/history/development-guidance/common/2026-12-15_100109-edge-deploy-secrets-and-theme-merges.md)（candidate）
 - [Edge CDN：可見性閘、物化分界、區域規則／用量契約](../../../feedback/history/development-guidance/common/2026-12-15_094721-edge-cdn-visibility-materialize-zone-ops-contracts.md)（candidate）
 - [Edge Worker／CDN：先拆層再砍 invocation；403 髒流量邊緣擋](../../../feedback/history/development-guidance/common/2026-12-15_093925-edge-worker-cdn-invocation-cost-playbook.md)（candidate）
 - [Edge SQL 配額：hot／full 分離與 cache 預熱](../../../feedback/history/development-guidance/common/2026-12-15_093500-edge-sql-quota-cut-hot-full-cache-warm.md)（candidate）

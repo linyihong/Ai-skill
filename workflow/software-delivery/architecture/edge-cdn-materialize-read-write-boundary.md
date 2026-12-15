@@ -1,7 +1,7 @@
 # Edge CDN：物化讀寫分界
 
 > Architecture 薄章。來源庫／動態 API **寫入** 物化成物件；瀏覽器 **讀取** 優先純靜態 CDN；敏感列與金鑰永不進公開 JSON。
-> 總索引：[`edge-worker-cdn-cost-playbook.md`](edge-worker-cdn-cost-playbook.md)。可見性閘：[`edge-cdn-visibility-gate.md`](edge-cdn-visibility-gate.md)。
+> 總索引：[`edge-worker-cdn-cost-playbook.md`](edge-worker-cdn-cost-playbook.md)。可見性閘：[`edge-cdn-visibility-gate.md`](edge-cdn-visibility-gate.md)。機密分層：[`edge-secrets-and-connection-layering.md`](edge-secrets-and-connection-layering.md)。
 
 ## 分界
 
@@ -19,7 +19,21 @@
 2. **SQL／查詢白名單**：物化查詢不選密鑰列；只收「可公開播放／可展示」的列集合。
 3. **可播／可用閘**：列表只收滿足最小完整度的實體（例如至少一集有公開媒體 URL）；禁止寫出「有 count、episodes 空陣列」這類卡住客戶端的 stub。
 4. **雙寫要有理由**：未版本公開路徑（CDN 直讀）vs 版本前綴（Worker lazy／回滾）——寫清各自消費者；缺一側會造成 SPA 與邊緣不一致。
-5. **衍生物件**（改寫 playlist、明文封面）：源站 URL 改寫後再物化；金鑰 URL 仍指向同源 Worker。
+
+## 源站 URL 改寫與可快取衍生物件
+
+主題：把「還不能邊緣長 HIT」的源站形態，改成「可公開、可快取」的衍生物後再上 CDN。
+
+| 步驟 | 規則 |
+| --- | --- |
+| 1. 辨識 | 哪些欄位仍是源站私有 URL、加密封裝、或會打回 Worker 代理解碼 |
+| 2. 改寫 | 物化前把可公開的引用改成公開 CDN／同源允許的絕對 URL |
+| 3. 衍生物 | 另寫可快取物件（例如明文封面、已改寫 playlist）；與源物件前綴／命名分開，避免覆蓋仍需 Worker 的路徑 |
+| 4. 敏感保留 | 內容解密金鑰、需鑑權的 URL **不**寫進衍生物；金鑰 API 仍同源 Worker |
+| 5. 客戶端 | 優先打衍生物／CDN；缺檔再 fallback Worker（可 write-through 補衍生物） |
+| 6. 快取 | 衍生物用媒體／JSON 對應的 cache class；改寫後部署或批次回填要能 purge／版本化 |
+
+不要把「封面能丟 CDN」推成「金鑰也能丟」；衍生物只解決**可公開讀放大**，不改變機密分層。
 
 ## Agent checklist
 
@@ -29,6 +43,7 @@
 [ ] live cron 有就緒閘；fixture 不進生產公開前綴
 [ ] 列表／詳情完整性閘（無半成品 stub）
 [ ] 可見性：公開物化 vs site-origin 分開前綴（見可見性閘）
+[ ] 需邊緣 HIT 的媒體：已改寫／衍生物；金鑰仍 Worker
 ```
 
 ## 與 SQL 配額

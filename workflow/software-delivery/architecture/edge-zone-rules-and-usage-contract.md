@@ -2,6 +2,7 @@
 
 > Architecture 薄章。邊緣 WAF／限流／Cache Rule 的變更方式，以及如何用用量拆帳驗證「省到的是 invocation，不是誤傷」。
 > 總索引：[`edge-worker-cdn-cost-playbook.md`](edge-worker-cdn-cost-playbook.md)。平台腳本留在 `<PROJECT_ROOT>`；本檔只寫契約。
+> Deploy／purge 讀回：[`edge-deploy-purge-readback.md`](edge-deploy-purge-readback.md)。
 
 ## 規則變更契約
 
@@ -9,8 +10,21 @@
 2. **Dashboard 後備**：token 缺權限時腳本必須印出可手動建立的 expression／phase／action——不可靜默失敗裝成功。
 3. **Token 最小權限表**：文件列出 Zone／Account 需要的能力（WAF、Rate Limit、Cache Purge、Analytics Read…），與各腳本對照。
 4. **Observe → enforce（限流）**：預設只探測／去抖；確認 SCRAPE（或等價判定）再 Block；提供 `--force` 須寫清風險。
-5. **方案限制當輸入**：例如「僅一條 rate-limit」→ 合併 expression；「禁 `matches`」→ 改 `contains`／長度。不要假設付費能力。
-6. **由窄到寬**：假路徑／無意義 URI → 窄 AND（壞 UA **且** 無裝置 cookie）→ 再收緊閾值。不要一開始對全部 `/api/*` 限流。
+5. **由窄到寬**：假路徑／無意義 URI → 窄 AND（壞 UA **且** 無裝置 cookie）→ 再收緊閾值。不要一開始對全部 `/api/*` 限流。
+
+## 方案限制當成設計輸入
+
+邊緣產品能力是**設計約束**，不是事後抱怨：
+
+| 常見限制 | 設計含義 |
+| --- | --- |
+| Zone **只能一條** rate-limit 規則 | 合併 expression（金鑰路徑＋管理探測等）；不要開第二條幻想 |
+| 規則語言禁 `matches`／正則（Free／低階） | 用 `contains`、長度、精確相等；在腳本註解寫明 |
+| Rate-limit **period** 僅允許短窗（如 10s） | 閾值用「每短窗 N 次」，不要抄 60s 文件當可部署 |
+| WAF／限流條數或 phase 配額 | 優先假路徑與窄 AND；寬規則排後面或放棄 |
+| Analytics／GraphQL 延遲與取樣 | 用量拆帳用固定視窗對照，不拿單分鐘毛刺當 enforce 依據 |
+
+Agent 提案前先查：本 zone／方案實際允許什麼；失敗時把平台錯誤當輸入改寫 expression，而不是重複提交同一規則。
 
 ## 用量拆帳契約
 
@@ -25,12 +39,13 @@
 
 **通過標準（方向性）：** 邊緣 Block／429 上升且 Worker 閘道 403 下降；業務 2xx 穩定；抽樣：壞 UA→邊緣拒、好 UA 無 cookie→Worker 閘道、有效裝置憑證→業務路徑。
 
-Deploy 後：長 `s-maxage` 必須搭配 **purge 或 content-hash**；驗證新版 HTML／規則可見。
+Deploy 後：長 `s-maxage` 必須搭配 **purge 或 content-hash**（見 deploy 讀回薄章）。
 
 ## Agent checklist
 
 ```text
 [ ] 變更腳本：冪等、保 siblings、失敗印手動步驟
+[ ] 方案限制已查（條數／period／matches）；expression 可部署
 [ ] 限流：先 observe 再 enforce；未誤傷搜尋／播放等熱路徑
 [ ] 用量報告：2xx／403／429 分列；改造前後可對照
 [ ] 抽樣 curl／請求區分邊緣 Block vs Worker 空 body 閘道
