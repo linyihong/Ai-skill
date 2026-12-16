@@ -21,3 +21,6 @@
 - [Edge：補齊 deploy／secrets；中價值依主題併入](../../../feedback/history/development-guidance/common/2026-12-15_100109-edge-deploy-secrets-and-theme-merges.md) — deploy 讀回與機密分層；勿另開雜章（candidate）。
 - [Edge CDN：可見性閘、物化分界、區域規則／用量契約](../../../feedback/history/development-guidance/common/2026-12-15_094721-edge-cdn-visibility-materialize-zone-ops-contracts.md) — 綁域名前閘門與 ops 契約（candidate）。
 - [Edge SQL 配額：hot／full 分離與 cache 預熱](../../../feedback/history/development-guidance/common/2026-12-15_093500-edge-sql-quota-cut-hot-full-cache-warm.md) — 避免多餘 dual-write、全窗重彙總與 cache 全清（candidate）。
+- [Origin status 0 與用量查詢窗](../../../feedback/history/development-guidance/common/2026-12-16_140801-origin-status-zero-and-usage-query-traps.md) — 先分欄再判斷故障或已省量（candidate）。
+- [託管連線假綠](../../../feedback/history/development-guidance/common/2026-12-16_140802-managed-db-connector-false-green.md) — 勿用公開庫埠或先殺 session 當預設恢復（candidate）。
+- [CDN 卸載後剩餘 Worker 命中](../../../feedback/history/development-guidance/common/2026-12-16_140803-cdn-offload-leftover-worker-hits.md) — 先分類剩餘命中，不先加更重平台（candidate）。

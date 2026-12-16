@@ -48,6 +48,8 @@ Agent 或人類在下列情境應先讀本篇再動手：
 4. **金鑰／敏感 API 留在 Worker**
    - 短邊緣 TTL 可減少重複 Hyperdrive／源站讀；**不要**為了省呼叫把金鑰物件化到公開 CDN。
    - Playlist 可上 CDN，但 `EXT-X-KEY` 應指向**同源 Worker** 金鑰路徑。
+   - Live 查庫／fallback 必須 fail-fast；失敗 `no-store`。健康檢查或快取金鑰 HIT 不能當成 connector 已恢復（見連線薄章）。
+   - 封面卸載後剩餘用量先查 302 TTL 與壞密文，不要假設「還沒轉換」（見物化分界）。
 
 5. **髒流量邊緣擋（由窄到寬）**
    - **假路徑／百分號編碼**（真實客戶端不會發）→ WAF Block。
@@ -68,6 +70,8 @@ Agent 或人類在下列情境應先讀本篇再動手：
 [ ] 金鑰／登入／裝置閘道是否仍只經 Worker（未進公開 CDN）
 [ ] 刮取：假路徑 WAF？rate-limit observe→enforce？窄 UA+cookie AND？
 [ ] 限流前歸因：平台 RUM／CDN 404／Worker 刮取已分列？（見 zone 契約「用量歸因」）
+[ ] 狀態 0 已分 origin／script；24h 總量查詢未被分鐘列上限截斷？
+[ ] Live fallback fail-fast＋失敗 no-store？恢復是否打過未快取路徑？
 [ ] 第一方統計：寫入拒爬蟲＋同步標記＋後台預設排除？（閘道≠統計已乾淨）
 [ ] 文件／ops 腳本：冪等 upsert、手動 Dashboard 後備、勿寫 secrets 進 git
 [ ] 驗證：部署後抽樣 curl（壞 UA→邊緣 403；好 UA 無 cookie→Worker 閘道；帶 cookie→業務路徑）
@@ -108,6 +112,9 @@ Agent 或人類在下列情境應先讀本篇再動手：
 
 ## Related feedback
 
+- [Origin status 0 與用量查詢窗：先分欄再下故障結論](../../../feedback/history/development-guidance/common/2026-12-16_140801-origin-status-zero-and-usage-query-traps.md)（candidate）
+- [託管連線假綠：binding／CDN／快取金鑰都不能證明 live 路徑](../../../feedback/history/development-guidance/common/2026-12-16_140802-managed-db-connector-false-green.md)（candidate）
+- [CDN 卸載後剩餘 Worker 命中：轉址 TTL、密文完整性、未快取金鑰](../../../feedback/history/development-guidance/common/2026-12-16_140803-cdn-offload-leftover-worker-hits.md)（candidate）
 - [Zone 用量歸因先於限流；平台 RUM／CDN 404 不當 Worker 刮取](../../../feedback/history/development-guidance/common/2026-12-15_165801-zone-analytics-attribution-before-rate-limit.md)（candidate）
 - [訪問／播放統計剔爬蟲要寫入＋同步＋讀取三層](../../../feedback/history/development-guidance/common/2026-12-15_165815-telemetry-stats-bot-exclusion-multi-layer.md)（candidate）
 - [Edge：補齊 deploy／secrets；中價值依主題併入](../../../feedback/history/development-guidance/common/2026-12-15_100109-edge-deploy-secrets-and-theme-merges.md)（candidate）

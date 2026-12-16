@@ -2,6 +2,9 @@
 
 | 檔名 | Status | 標題 | 一句話摘要 |
 |------|--------|------|-----------|
+| [2026-12-16_140803-cdn-offload-leftover-worker-hits.md](2026-12-16_140803-cdn-offload-leftover-worker-hits.md) | candidate | CDN 卸載後剩餘 Worker 命中 | 轉址 TTL、壞密文完整性閘、未快取金鑰另驗；存在≠可轉換 |
+| [2026-12-16_140802-managed-db-connector-false-green.md](2026-12-16_140802-managed-db-connector-false-green.md) | candidate | 託管連線假綠 | binding／CDN／快取金鑰≠live 恢復；未快取探針＋平台測試＋origin accept；禁公開庫埠 |
+| [2026-12-16_140801-origin-status-zero-and-usage-query-traps.md](2026-12-16_140801-origin-status-zero-and-usage-query-traps.md) | candidate | Origin status 0 與用量查詢窗 | origin 0≠故障；script 0 查未完成；分鐘列上限會低估 24h；探針要過閘道 |
 | [2026-12-15_165815-telemetry-stats-bot-exclusion-multi-layer.md](2026-12-15_165815-telemetry-stats-bot-exclusion-multi-layer.md) | candidate | 統計剔爬蟲：寫入＋同步＋讀取三層 | 閘道≠統計乾淨；拒 UA／標記／後台預設排除；「其他」先分解析缺口與空 UA |
 | [2026-12-15_165801-zone-analytics-attribution-before-rate-limit.md](2026-12-15_165801-zone-analytics-attribution-before-rate-limit.md) | candidate | Zone 用量歸因先於限流 | 平台 RUM／CDN 404 不當 Worker 刮取；稀缺 rate-limit 槽留給已證實進 script 的暴衝 |
 | [2026-12-15_100109-edge-deploy-secrets-and-theme-merges.md](2026-12-15_100109-edge-deploy-secrets-and-theme-merges.md) | candidate | Edge：補齊 deploy／secrets；中價值依主題併入 | Deploy＋purge 讀回；機密／連線分層；bot-gate→cost、方案限制→zone、衍生物→物化 |

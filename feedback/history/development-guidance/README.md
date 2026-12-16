@@ -4,12 +4,20 @@
 
 | 分類 | 數量 | 說明 |
 |------|------|------|
-| [`common/`](common/) | 86 | 跨分類或通用 lesson（開發流程、契約治理、測試策略、後端架構、安全審計等） |
+| [`common/`](common/) | 110 | 跨分類或通用 lesson（開發流程、契約治理、測試策略、後端架構、安全審計等） |
 | [`controls/`](controls/) | 2 | 控制項相關 lesson |
 
 ## 來源
 
 所有 lesson 原位於 `skills/app-development-guidance/feedback_history/`，已於 2026-05-13 搬遷至此，舊目錄已刪除。
+
+## Recent (2026-12-16)
+
+| Slug | Category |
+|------|----------|
+| `common/2026-12-16_140801-origin-status-zero-and-usage-query-traps` | origin status 0 不是故障；script 0 才是未完成；分鐘查詢上限會低估 24h |
+| `common/2026-12-16_140802-managed-db-connector-false-green` | binding／CDN／快取金鑰不能證明託管連線已恢復 |
+| `common/2026-12-16_140803-cdn-offload-leftover-worker-hits` | 卸載後剩餘 Worker 命中先分類：轉址 TTL、壞密文、未快取金鑰 |
 
 ## Recent (2026-11-26)
 

@@ -35,6 +35,21 @@
 
 不要把「封面能丟 CDN」推成「金鑰也能丟」；衍生物只解決**可公開讀放大**，不改變機密分層。
 
+## 卸載後剩餘 Worker 命中
+
+衍生物已在 CDN 上，Worker 仍可能繼續被打到。先分類再動手：
+
+| 剩餘命中 | 含義 | 動作 |
+| --- | --- | --- |
+| 缺衍生物 | 長尾尚未轉換／物化 | 回填；寫入物件儲存須符合專案授權 |
+| 舊 URL 仍打 Worker | SPA 或書籤走加密／代理路徑 | Worker 轉址到 CDN；轉址用媒體級 TTL，避免短 TTL 過期後再進 script |
+| 壞密文／stub | 物件存在但過小，解密後非影像 | **停止轉換**；回收集端重傳；不要 PUT 半成品 |
+| 金鑰路徑 | 內容金鑰仍必須 Worker | 與封面卸載分開驗；恢復要打**未快取**金鑰 |
+
+轉換 dry-run 列出「將轉換」不夠：寫入前要檢查物件大小，解密後核對檔頭／可解碼。存在 ≠ 可轉換。
+
+細節 lesson：[`2026-12-16_140803-cdn-offload-leftover-worker-hits.md`](../../../feedback/history/development-guidance/common/2026-12-16_140803-cdn-offload-leftover-worker-hits.md)。
+
 ## Agent checklist
 
 ```text
@@ -44,6 +59,7 @@
 [ ] 列表／詳情完整性閘（無半成品 stub）
 [ ] 可見性：公開物化 vs site-origin 分開前綴（見可見性閘）
 [ ] 需邊緣 HIT 的媒體：已改寫／衍生物；金鑰仍 Worker
+[ ] 卸載後剩餘 Worker 命中已分類；轉址 TTL 足夠；壞密文未寫入衍生物
 ```
 
 ## 與 SQL 配額
@@ -54,3 +70,8 @@
 
 - 無靜態物化、全程 SSR／每請求查庫且接受該成本。
 - 即時強一致讀必須打主庫（可局部物化，但本篇「CDN 優先」不全套）。
+
+## Related feedback
+
+- [CDN 卸載後剩餘 Worker 命中：轉址 TTL、密文完整性、未快取金鑰](../../../feedback/history/development-guidance/common/2026-12-16_140803-cdn-offload-leftover-worker-hits.md)（candidate）
+- [Edge CDN：可見性閘、物化讀寫分界、區域規則／用量契約](../../../feedback/history/development-guidance/common/2026-12-15_094721-edge-cdn-visibility-materialize-zone-ops-contracts.md)（candidate）
