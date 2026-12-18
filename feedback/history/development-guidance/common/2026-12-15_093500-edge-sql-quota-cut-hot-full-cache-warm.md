@@ -46,7 +46,7 @@ Serverless SQL（例如 Cloudflare D1 Free）常以「每日 rows read／rows wr
    - **full**（每日一次）：2 日（或專案 lookback）全集對帳、校正衍生欄位。
 5. **回訪實體元資料可延後。** hot 對裝置／使用者主檔可「只 INSERT 新實體」；last_seen／UA 等回訪更新放到 full。若後台「今日上線」列表仍靠 last_seen，會失真——應改 join **當日事實表**（device-day）。
 6. **禁止熱路徑 N×全表 COUNT／`substr` 日匹配。** 用 PK／index 查既有 key；日界用 ISO range；`visit_days` 等用增量 `+= 1`，full 再 COUNT 校正。
-7. **快取對齊同步節拍。** 管理統計 Cache TTL ≈ sync 間隔；sync 成功後 **write 預熱**常用 key，不要 blanket evict。訪客播放數等短 TTL edge cache 可保留，但不要長過「剛計次」可接受的體感太多。
+7. **快取對齊同步節拍。** 管理統計 Cache TTL ≈ sync 間隔；sync 成功後 **write 預熱**常用 key，不要 blanket evict。訪客播放數等短 TTL edge cache 可保留，但不要長過「剛計次」可接受的體感太多。**Cache API 是 per-Worker：** 店面 cron 寫入的 `caches.default` 餵不到管理 Worker 的 GET——預熱必須打在**服務該讀路徑的 Worker**（同進程 put，或 service binding／內部 warm API）。
 8. **略過無變更寫入。** Upsert 加 `IS DISTINCT FROM`（或先讀再決定 batch）；無活躍 key 的 hot tick 應 early-return 0 write。
 9. **產品文案跟節拍。** 後台「約 N 分更新」必須等於實際 cron；改頻率就要改 UI／文件／cache TTL。
 10. **Bot／無指紋流量。** 缺 UA 或裝置 cookie 的爬蟲會放大無意義讀寫；edge 可對工具型 UA 硬拒、對缺裝置 id 的 HTML 用 JS challenge——但這是流量衛生，不能代替上述配額設計。

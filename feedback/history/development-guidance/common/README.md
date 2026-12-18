@@ -2,6 +2,7 @@
 
 | 檔名 | Status | 標題 | 一句話摘要 |
 |------|--------|------|-----------|
+| [2026-12-18_093500-edge-zone-403-vs-worker-and-ops-footguns.md](2026-12-18_093500-edge-zone-403-vs-worker-and-ops-footguns.md) | candidate | zone 403≠Worker；observe 勿誤卸；403 負向快取省不了 invoke | zone 閘道 403 混 WAF；probe 預設不卸 Block；Worker-first 負向快取仍計 script；Cache API per-Worker 要對服務方預熱 |
 | [2026-12-16_140803-cdn-offload-leftover-worker-hits.md](2026-12-16_140803-cdn-offload-leftover-worker-hits.md) | candidate | CDN 卸載後剩餘 Worker 命中 | 轉址 TTL、壞密文完整性閘、未快取金鑰另驗；存在≠可轉換 |
 | [2026-12-16_140802-managed-db-connector-false-green.md](2026-12-16_140802-managed-db-connector-false-green.md) | candidate | 託管連線假綠 | binding／CDN／快取金鑰≠live 恢復；未快取探針＋平台測試＋origin accept；禁公開庫埠 |
 | [2026-12-16_140801-origin-status-zero-and-usage-query-traps.md](2026-12-16_140801-origin-status-zero-and-usage-query-traps.md) | candidate | Origin status 0 與用量查詢窗 | origin 0≠故障；script 0 查未完成；分鐘列上限會低估 24h；探針要過閘道 |
@@ -116,7 +117,7 @@
 | `2026-12-18_090000-self-measuring-widget-cls.md` | candidate | Self-measuring widget CLS | 第三方元件兩段式版面造成 CLS：印完整位移矩形，mount 時隱藏、MutationObserver 兩幀穩定再顯示，勿在別人的 ResizeObserver 週期加觀察者 |
 | [2026-12-09_153000-scoped-precommit-must-clear-stale-scope-env.md](2026-12-09_153000-scoped-precommit-must-clear-stale-scope-env.md) | candidate | Scoped pre-commit must clear stale scope env vars | 依變更設定範圍環境變數前必須先清除整組 `SCOPE_ENV_KEYS`，否則退回全量時會沿用外層殘留範圍而漏編 |
 
-Total: 81
+Total: 82
 
 2026-10-26：已覆核 10/16–10/26 的本分類條目，補齊抽象化邊界與來源指標；candidate 狀態不因文字整理或入口接線而提升。
 

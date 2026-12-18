@@ -27,7 +27,9 @@ Agent 或人類在下列情境應先讀本篇再動手：
 1. 「封面能丟 CDN → 金鑰也能丟」——金鑰／裝置閘道必須留在 Worker（或更內層）。
 2. 「SPA 還走 Worker 是正常的」——HTML 導航若 `run_worker_first = /*`，開頁就燒 invocation；靜態殼應優先 Assets／CDN。
 3. 「403 很多＝防護有效就好」——Worker 內 403 仍是髒流量帳單；要壓的是 **進 Worker 之前** 的 Block／429。
-4. 「限流開到越嚴越好」——先 observe／SCRAPE 判定，再 enforce；過嚴會誤傷行動瀏覽器與弱 UA。
+4. 「限流開到越嚴越好」——先 SCRAPE 判定再 enforce；過嚴會誤傷行動瀏覽器與弱 UA。**例行 probe 不可預設卸掉已 armed 的 Block。**
+5. 「zone 金鑰路徑 403 很大＝Worker 還在狂燒」——zone 403 常混入邊緣 WAF Block；必須用 **Worker／script 請求總量**校準。
+6. 「對 bot-gate 403 做反向快取就能只計一次 Worker」——Worker-first 下每次仍進 script；閘道 403 本身幾乎無後端成本。省 invoke 靠邊緣擋，不靠 403 負向快取（且 URL 鍵有誤傷無 cookie 合法客戶端的風險）。
 
 ## 建議執行順序
 
@@ -64,12 +66,13 @@ Agent 或人類在下列情境應先讀本篇再動手：
 ## Agent checklist（可複製）
 
 ```text
-[ ] 已分開：Worker 計費呼叫 vs 邊緣 Block/429 vs 業務 2xx
+[ ] 已分開：Worker 計費呼叫 vs 邊緣 Block/429 vs 業務 2xx（zone 403 已用 Worker 總量校準）
 [ ] 公開靜態／JSON 是否已（或可）走物件 CDN；內部前綴是否有邊緣 deny
 [ ] SPA：Assets-first？HTML Cache-Control + deploy purge？
 [ ] 金鑰／登入／裝置閘道是否仍只經 Worker（未進公開 CDN）
-[ ] 刮取：假路徑 WAF？rate-limit observe→enforce？窄 UA+cookie AND？
+[ ] 刮取：假路徑 WAF？rate-limit probe→enforce（probe 不誤卸）？窄 UA+cookie AND？
 [ ] 限流前歸因：平台 RUM／CDN 404／Worker 刮取已分列？（見 zone 契約「用量歸因」）
+[ ] 未把「bot-gate 403 負向快取」當省 invocation 主方案
 [ ] 狀態 0 已分 origin／script；24h 總量查詢未被分鐘列上限截斷？
 [ ] Live fallback fail-fast＋失敗 no-store？恢復是否打過未快取路徑？
 [ ] 第一方統計：寫入拒爬蟲＋同步標記＋後台預設排除？（閘道≠統計已乾淨）
@@ -112,6 +115,7 @@ Agent 或人類在下列情境應先讀本篇再動手：
 
 ## Related feedback
 
+- [Edge：zone 403≠Worker 計費；observe 勿誤卸限流；Worker-first 負向快取省不了 invoke](../../../feedback/history/development-guidance/common/2026-12-18_093500-edge-zone-403-vs-worker-and-ops-footguns.md)（candidate）
 - [Origin status 0 與用量查詢窗：先分欄再下故障結論](../../../feedback/history/development-guidance/common/2026-12-16_140801-origin-status-zero-and-usage-query-traps.md)（candidate）
 - [託管連線假綠：binding／CDN／快取金鑰都不能證明 live 路徑](../../../feedback/history/development-guidance/common/2026-12-16_140802-managed-db-connector-false-green.md)（candidate）
 - [CDN 卸載後剩餘 Worker 命中：轉址 TTL、密文完整性、未快取金鑰](../../../feedback/history/development-guidance/common/2026-12-16_140803-cdn-offload-leftover-worker-hits.md)（candidate）

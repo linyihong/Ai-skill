@@ -9,8 +9,9 @@
 1. **冪等 upsert**：以穩定 `description`／expression 識別「本專案的規則」；更新時 **保留 siblings**，禁止整份 ruleset 盲覆蓋。
 2. **Dashboard 後備**：token 缺權限時腳本必須印出可手動建立的 expression／phase／action——不可靜默失敗裝成功。
 3. **Token 最小權限表**：文件列出 Zone／Account 需要的能力（WAF、Rate Limit、Cache Purge、Analytics Read…），與各腳本對照。
-4. **Observe → enforce（限流）**：預設只探測／去抖；確認 SCRAPE（或等價判定）再 Block；提供 `--force` 須寫清風險。
-5. **由窄到寬**：假路徑／無意義 URI → 窄 AND（壞 UA **且** 無裝置 cookie）→ 再收緊閾值。不要一開始對全部 `/api/*` 限流。
+4. **Observe → enforce（限流）**：確認 SCRAPE（或等價判定）再 Block；提供 `--force` 須寫清風險。
+5. **Probe 預設不可卸生產 Block：** 狀態檢查／定時 probe＝**唯讀**（不改 `enabled`）。顯式 `--observe`／`--disable` 才允許冷卻卸規則。預設「先 disable 再 probe」會在例行檢查時打開刮取。一區一條共用 rate-limit 時，卸規則＝同時打開金鑰路徑與管理探測。
+6. **由窄到寬**：假路徑／無意義 URI → 窄 AND（壞 UA **且** 無裝置 cookie）→ 再收緊閾值。不要一開始對全部 `/api/*` 限流。
 
 ## 方案限制當成設計輸入
 
@@ -37,7 +38,9 @@ Agent 提案前先查：本 zone／方案實際允許什麼；失敗時把平台
 | UA／IP（可選快照） | 刮取歸因；**gitignore** 原始 IP 清單，不進共用庫 |
 | Cache status | HIT／MISS／BYPASS／none——確認 Assets／CDN 是否生效 |
 
-**通過標準（方向性）：** 邊緣 Block／429 上升且 Worker 閘道 403 下降；業務 2xx 穩定；抽樣：壞 UA→邊緣拒、好 UA 無 cookie→Worker 閘道、有效裝置憑證→業務路徑。
+**通過標準（方向性）：** 邊緣 Block／429 上升且 **Worker／script 請求**下降（或至少不再被刮取主導）；業務 2xx 穩定；抽樣：壞 UA→邊緣拒、好 UA 無 cookie→Worker 閘道、有效裝置憑證→業務路徑。
+
+**zone 403 ≠ Worker 計費：** 同一路徑上，邊緣 WAF Block 與 Worker 空 body 閘道在 zone 分析裡常都記成 403。zone 路徑 403 可以遠高於 **Worker 請求總量**——此時多數 403 已死在邊緣。解讀「還在燒 Worker」必須用 script／Worker 用量校準，不能只看 zone 閘道 403。
 
 Deploy 後：長 `s-maxage` 必須搭配 **purge 或 content-hash**（見 deploy 讀回薄章）。
 
@@ -81,7 +84,8 @@ Zone 總圖「很多請求／很多 404／同 URL 狂 POST」**不能**直接換
 [ ] 方案限制已查（條數／period／matches）；expression 可部署
 [ ] 限流前：host×path×status 歸因（RUM／CDN／Worker 分列）
 [ ] 限流：先 observe 再 enforce；未誤傷搜尋／播放等熱路徑；未把槽位燒在 RUM／CDN 404
-[ ] 用量報告：2xx／403／429 分列；改造前後可對照
+[ ] 用量報告：2xx／403／429 分列；並用 Worker／script 總量校準 zone 403（勿把 WAF Block 全算成 Worker）
+[ ] 限流腳本預設 probe 不 disable；讀回 `enabled` 與預期一致
 [ ] 狀態 0 已分 origin／edge／script；24h 總量查詢未因分鐘列上限被截斷
 [ ] 抽樣 curl／請求區分邊緣 Block vs Worker 空 body 閘道；業務探針帶過閘道 UA＋裝置憑證
 [ ] 刮取快照不進 git；共用文件無 host／IP／token
@@ -94,5 +98,6 @@ Zone 總圖「很多請求／很多 404／同 URL 狂 POST」**不能**直接換
 
 ## Related feedback
 
+- [Edge：zone 403≠Worker 計費；observe 勿誤卸限流；Worker-first 負向快取省不了 invoke](../../../feedback/history/development-guidance/common/2026-12-18_093500-edge-zone-403-vs-worker-and-ops-footguns.md)（candidate）
 - [Origin status 0 與用量查詢窗：先分欄再下故障結論](../../../feedback/history/development-guidance/common/2026-12-16_140801-origin-status-zero-and-usage-query-traps.md)（candidate）
 - [Zone 用量歸因先於限流；平台 RUM／CDN 404 不當 Worker 刮取](../../../feedback/history/development-guidance/common/2026-12-15_165801-zone-analytics-attribution-before-rate-limit.md)（candidate）
