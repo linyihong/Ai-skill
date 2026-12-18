@@ -109,9 +109,14 @@
 | `2026-09-29_132500-same-lang-skip-must-block-pretranslate-cache.md` | candidate | Same-lang skip must block pretranslate cache (OCR Latin junk) | `skip_translate`／源≈目標時必須短路整集預譯與 `translations/{lang}` 寫入；不可只靠 per-line detect，否則 OCR 拉丁垃圾會被當成外語翻譯 |
 | `2026-09-30_081600-ocr-recognition-lang-must-not-erase-latin-word-boundaries.md` | candidate | OCR recognition language must not erase Latin word boundaries | `recognition_language`≠`observed_script`；Latin 單框無空格要 boundary／derived，不可因 ch 路徑刪空格或覆蓋 raw |
 | `2026-10-01_090000-ocr-join-token-seam-not-cumulative-script.md` | candidate | OCR join must use token seam not cumulative script | parts 已切、derived 黏：Latin\|Latin 必空格；禁止 cumulative mixed 否決；parts 不可被 text 覆蓋 |
+| `2026-12-17_074500-loop-query-exemption-batch-before-exempt.md` | candidate | Batch before exempting a loop query | 迴圈內 DB 呼叫要加豁免時：依賴鏈用遞迴或逐層前緣批次、獨立逐筆先預取、鎖後一次刷新、單筆外部介面補批次；豁免須分類並說明排除了哪些批次 |
+| `2026-12-17_150000-spa-lcp-chain-before-bytes.md` | candidate | SPA phone LCP: chain before bytes | 手機 LCP 多為 render delay 時先依請求時間分波找出頁面用不到的循序下載（空路徑 lazy 群組、被 app initializer 延後的下載），再處理位元組；手機 LCP 超過約 6 秒分數近 0，要看秒數 |
+| `2026-12-17_173000-lazy-page-data-guard-order.md` | candidate | Lazy page data: start in canMatch | 按頁面延後載入資料時，router 先跑守衛後下載元件：在 canMatch 起跑、canActivate 只等；每層動態 import 多一波；啟動時預抓會拖慢 FCP |
+| `2026-12-17_220000-barrel-reexport-pulls-pages.md` | candidate | Barrel import pulls pages | 頁面 LCP 異常先看 LCP 元素；跨 lib 根入口 import 會帶進對方所有頁面，用模組圖追鏈、改窄入口並加閘 |
+| `2026-12-18_090000-self-measuring-widget-cls.md` | candidate | Self-measuring widget CLS | 第三方元件兩段式版面造成 CLS：印完整位移矩形，mount 時隱藏、MutationObserver 兩幀穩定再顯示，勿在別人的 ResizeObserver 週期加觀察者 |
 | [2026-12-09_153000-scoped-precommit-must-clear-stale-scope-env.md](2026-12-09_153000-scoped-precommit-must-clear-stale-scope-env.md) | candidate | Scoped pre-commit must clear stale scope env vars | 依變更設定範圍環境變數前必須先清除整組 `SCOPE_ENV_KEYS`，否則退回全量時會沿用外層殘留範圍而漏編 |
 
-Total: 76
+Total: 81
 
 2026-10-26：已覆核 10/16–10/26 的本分類條目，補齊抽象化邊界與來源指標；candidate 狀態不因文字整理或入口接線而提升。
 
