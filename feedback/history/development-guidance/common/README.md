@@ -115,6 +115,9 @@
 | `2026-12-17_173000-lazy-page-data-guard-order.md` | candidate | Lazy page data: start in canMatch | 按頁面延後載入資料時，router 先跑守衛後下載元件：在 canMatch 起跑、canActivate 只等；每層動態 import 多一波；啟動時預抓會拖慢 FCP |
 | `2026-12-17_220000-barrel-reexport-pulls-pages.md` | candidate | Barrel import pulls pages | 頁面 LCP 異常先看 LCP 元素；跨 lib 根入口 import 會帶進對方所有頁面，用模組圖追鏈、改窄入口並加閘 |
 | `2026-12-18_090000-self-measuring-widget-cls.md` | candidate | Self-measuring widget CLS | 第三方元件兩段式版面造成 CLS：印完整位移矩形，mount 時隱藏、MutationObserver 兩幀穩定再顯示，勿在別人的 ResizeObserver 週期加觀察者 |
+| [2026-12-18_203000-angular-defer-splits-standalone-only.md](2026-12-18_203000-angular-defer-splits-standalone-only.md) | candidate | @defer splits standalone only | `@defer` 要 import standalone 類別才會縮小初始 bundle；失敗的動態 import 重新整理前重試無效，須有替代內容 |
+| [2026-12-18_204000-file-move-no-overwrite-not-atomic-unix.md](2026-12-18_204000-file-move-no-overwrite-not-atomic-unix.md) | candidate | File.Move no-overwrite race | Unix 上 .NET `File.Move` 不覆蓋是先檢查再改名；偶發並行失敗先放大重現，再加鎖或改用 CreateNew |
+| [2026-12-20_220000-stored-first-screen-then-download.md](2026-12-20_220000-stored-first-screen-then-download.md) | candidate | Stored first screen, then download | 不做 SSR 的 SPA：清完多餘下載後，先顯示工具產生的固定第一個畫面，再於繪製後下載程式；分數與真實時間分開回報 |
 | [2026-12-09_153000-scoped-precommit-must-clear-stale-scope-env.md](2026-12-09_153000-scoped-precommit-must-clear-stale-scope-env.md) | candidate | Scoped pre-commit must clear stale scope env vars | 依變更設定範圍環境變數前必須先清除整組 `SCOPE_ENV_KEYS`，否則退回全量時會沿用外層殘留範圍而漏編 |
 
 Total: 82

@@ -72,6 +72,7 @@ Intent 保存為 brief／plan 時，該記錄是 Asset；checker 檔案也是 As
 16. 付費播放、playlist 發放或媒體解鎖契約的設計／審查：載入 [`analysis/security/media-entitlement-control-plane.md`](../../analysis/security/media-entitlement-control-plane.md)，並在 contract 或 implementation 敏感變更時 invoke `security-audit`。**不要**另開 `workflow/security/` domain。
 
 17. 近期 CVE、相依元件／runtime 升級、資安或發布查核：載入 [`dependency-advisory-review.md`](dependency-advisory-review.md)，記錄官方公告時效、間接相依及部署版本證據。
+18. 提升網頁首次載入速度或 Lighthouse 分數：載入 [`web-load-performance.md`](web-load-performance.md)，依「量準 → 清下載 → 預先畫面 → 先畫再下載」的順序進行。
 
 ## Review invoke（ADR-013 — 導航層說明）
 
