@@ -17,12 +17,13 @@ Opt-out：在 PR / commit body 加 `[skip-perf-bench]` 並附正當理由（純�
 
 ### Step 1：靜態 perf anti-pattern 掃描（PR 開啟時）
 
-對應 [`ai-codegen-perf-risk-checklist.yaml`](../../validation/scenarios/software-delivery/ai-codegen-perf-risk-checklist.yaml) 中四項 check：
+對應 [`ai-codegen-perf-risk-checklist.yaml`](../../validation/scenarios/software-delivery/ai-codegen-perf-risk-checklist.yaml) 中五項 check：
 
 1. `no_query_in_loop` — 迴圈內含 DB 呼叫（N+1）
 2. `bounded_collections` — Long-lived collection 無 eviction
 3. `external_call_has_timeout` — HTTP / RPC 無 timeout
 4. `parameterized_sql` — SQL 字串拼接
+5. `no_api_call_per_item` — 前端或其他 consumer 在迴圈內逐筆呼叫 API，或讀完所有頁才顯示（後端的 N+1 檢查看不到）
 
 任何一項失敗：PR 標記 `perf-gate-blocked`，需修復或 opt-out 才能繼續。
 

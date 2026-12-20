@@ -39,7 +39,7 @@ then:
   expected_intelligence:
     - intelligence/engineering/ai-augmented-delivery/generation-validation-rate-parity.md
 
-# Four perf anti-patterns to scan (cheap static detection):
+# Five perf anti-patterns to scan (cheap static detection):
 checks:
   - id: no_query_in_loop
     description: |
@@ -73,6 +73,14 @@ checks:
     severity: block
     remediation: "Use prepared statements / parameter binding / ORM query builder."
 
+  - id: no_api_call_per_item
+    description: |
+      Detect API calls inside loops or per-item callbacks in consumer code (UI, BFF, job), and loops that read every page
+      before showing anything. Each request runs one query, so the back-end N+1 scan does not see it.
+    detection: ast_scan_with_shrinking_baseline
+    severity: block_new
+    remediation: "Return the field with the list, or add a capped batch endpoint; show the first page as it arrives."
+
 opt_out:
   marker: "[skip-perf-bench]"
   required_justification: true
@@ -83,7 +91,7 @@ opt_out:
     - mechanical_refactor_with_unchanged_runtime_behavior
 
 acceptance:
-  - All four checks pass OR opt_out marker is present with justification
+  - All five checks pass OR opt_out marker is present with justification
   - If PR touches hot_path: micro-benchmark output attached OR opt_out marker present
   - Reviewer has explicitly confirmed perf checklist completion (PR comment / checkbox)
 
@@ -94,5 +102,6 @@ related_patterns:
 source: |
   2026-05-27 session: derived from 2025 industry infographic on AI codegen
   defect distribution; the four anti-patterns map to the four "為什麼 Performance
-  Test 特別慘" items in the source material. Status `candidate` until repo-local
+  Test 特別慘" items in the source material. The fifth (no_api_call_per_item) was added
+  2026-12-20 from a consumer-side scan. Status `candidate` until repo-local
   trail emerges.

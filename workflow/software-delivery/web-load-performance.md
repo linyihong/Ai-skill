@@ -69,6 +69,14 @@
 3. 單次達到 100 不算達成，看中位數與範圍。
 4. 剩下的差距只在 1 分以內、使用者感受不到時就停止，並說明仍可能波動。
 
+## 第一個畫面之後
+
+分數看不到這一段，要用限速瀏覽器另外量「第一次換頁」與「資料到齊」。
+
+- 第一頁穩定後，在背景下載常用頁的程式。只下載這個使用者能開的頁；登入前、省流量或慢速網路不下載；下載失敗就停，之後要能重新載入文件復原。
+- 數每頁的 API 請求。請求數跟列數一起變多時，改成一個批次請求；詳見來源條目「請求數不能跟著列數變多」。
+- 清單先顯示，額外資訊到了再補。
+
 ## 完成條件
 
 - [ ] 同條件的改前與改後表格：每站、手機與桌機、中位數與範圍。
@@ -85,5 +93,6 @@
 - [根入口 import 帶進其他頁面](../../feedback/history/development-guidance/common/2026-12-17_220000-barrel-reexport-pulls-pages.md)
 - [元件自行量測造成 CLS](../../feedback/history/development-guidance/common/2026-12-18_090000-self-measuring-widget-cls.md)
 - [`@defer` 的切分條件與失敗處理](../../feedback/history/development-guidance/common/2026-12-18_203000-angular-defer-splits-standalone-only.md)
+- [請求數不能跟著列數變多](../../feedback/history/development-guidance/common/2026-12-20_233000-request-count-must-not-grow-with-rows.md)
 
 ← [回到 software-delivery workflow](README.md)

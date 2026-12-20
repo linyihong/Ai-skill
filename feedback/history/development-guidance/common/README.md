@@ -118,6 +118,7 @@
 | [2026-12-18_203000-angular-defer-splits-standalone-only.md](2026-12-18_203000-angular-defer-splits-standalone-only.md) | candidate | @defer splits standalone only | `@defer` 要 import standalone 類別才會縮小初始 bundle；失敗的動態 import 重新整理前重試無效，須有替代內容 |
 | [2026-12-18_204000-file-move-no-overwrite-not-atomic-unix.md](2026-12-18_204000-file-move-no-overwrite-not-atomic-unix.md) | candidate | File.Move no-overwrite race | Unix 上 .NET `File.Move` 不覆蓋是先檢查再改名；偶發並行失敗先放大重現，再加鎖或改用 CreateNew |
 | [2026-12-20_220000-stored-first-screen-then-download.md](2026-12-20_220000-stored-first-screen-then-download.md) | candidate | Stored first screen, then download | 不做 SSR 的 SPA：清完多餘下載後，先顯示工具產生的固定第一個畫面，再於繪製後下載程式；分數與真實時間分開回報 |
+| [`2026-12-20_233000-request-count-must-not-grow-with-rows.md`](2026-12-20_233000-request-count-must-not-grow-with-rows.md) | candidate | Request count must not grow with rows | 後端 N+1 閘看不到前端逐列呼叫 API：設計時先問 100 筆時送出幾個請求，缺批次端點就同切片補上，前端加語法樹閘；串流只適合逐步產生且消費端逐段讀的資料 |
 | [2026-12-09_153000-scoped-precommit-must-clear-stale-scope-env.md](2026-12-09_153000-scoped-precommit-must-clear-stale-scope-env.md) | candidate | Scoped pre-commit must clear stale scope env vars | 依變更設定範圍環境變數前必須先清除整組 `SCOPE_ENV_KEYS`，否則退回全量時會沿用外層殘留範圍而漏編 |
 
 Total: 82

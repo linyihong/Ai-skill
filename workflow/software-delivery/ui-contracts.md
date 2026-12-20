@@ -140,13 +140,14 @@ Consumer Contract 回答「consumer 為了完成行為需要什麼」，不是�
 | `intent` | 對應的 actor intent / BDD behavior |
 | `needs` | user-visible behavior 需要的資料、命令、事件或能力 |
 | `freshness` | 資料新鮮度、refresh cadence、cache / stale policy |
+| `request_count` | 一頁 100 筆時會送出幾個請求；必須是固定數字，不跟列數變多。每列的額外資訊由清單一起回，或用有上限的批次端點；缺批次端點是契約缺口，在同一切片補上（[來源](../../feedback/history/development-guidance/common/2026-12-20_233000-request-count-must-not-grow-with-rows.md)） |
 | `loading` | skeleton、spinner、placeholder、progress、optimistic state |
 | `empty_state` | 無資料時的行為與文案責任 |
 | `error_behavior` | retry、fallback、inline error、toast、blocking state、recoverability |
 | `permissions` | 可見性、可操作性、denied state |
 | `observability` | 需要追蹤的 user action、error、latency 或 business event |
 
-Consumer Contract 是 API finalization gate：若 `needs` 無法從現有 API / schema / event 取得，不能要求 consumer 手抄、推測或在 UI 層拼出不穩定行為。
+Consumer Contract 是 API finalization gate：若 `needs` 無法從現有 API / schema / event 取得，或只能逐筆呼叫才湊得齊（違反 `request_count`），不能要求 consumer 手抄、推測或在 UI 層拼出不穩定行為。
 
 ## 3. UI Behavior Contract
 
