@@ -53,7 +53,15 @@ dimensions:
   naturalness:
     type: enum
     values: [pass, fail, review]
-    note: Under I16／I18 — must not expand semantics for fluency.
+    note: >
+      Under I16／I18 — must not expand semantics for fluency. Description
+      copy is judged against target-locale genre norms, not source tone (I26).
+  source_readiness:
+    type: enum
+    values: [pass, review, not_evaluated]
+    note: >
+      Projection of source.source_review (I26). Upstream disposition only —
+      review here never licenses Selection to rewrite source content.
 
 locale_consistency:
   status: { type: enum, values: [pass, fail, review] }
@@ -118,6 +126,8 @@ invariants:
     rule: Preserve participants, event, modality/uncertainty, polarity
   - id: I20
     rule: Meaning-correct + register drift → register fail or review
+  - id: I26
+    rule: Source defects route upstream via source_review; Selection never repairs source in target
   - rule: Selection Actor MUST NOT self-close locale/name/invented/expansion/roles/modality/mechanical
   - rule: untranslated kinship in ja-JP → locale_consistency fail
   - rule: Forbidden to hard-fail all non-katakana foreign names

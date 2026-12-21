@@ -10,7 +10,7 @@ parent: null
 
 # Translation Decision Workflow（`workflow/translation/`）
 
-**Status**: in-progress — Phase 0–3 + I12–I23 + **locale-layered failure registry**（[`14`](14-locale-layered-failure-registry.md)）。Phase 4 optional。
+**Status**: in-progress — Phase 0–3 + I12–I23 + **locale-layered failure registry**（[`14`](14-locale-layered-failure-registry.md)）+ Source Readiness（I26）。Phase 4 optional。
 
 
 **Glossary Impact**: yes — 候選詞 `translation_decision_record`（TDR）、`expression_analysis`、`expression_type_registry`、`translation_context_contract`、`candidate_space`、`decision_basis`、`constraint_responsibility`、`selection_responsibility`（後兩者若與 ERA plan 重複則 Phase 5 只 cross-link）。Phase 5 前不登記 glossary。
@@ -145,6 +145,7 @@ Ai-skill 已有 Loop-first／Governance-first 與 ERA v2（Evidence constrains D
 - [x] Ep8 contract revision（I21–I23）：[`13`](13-ep8-contract-revision.md)
 - [x] Locale-layered Failure Registry：[`14`](14-locale-layered-failure-registry.md) — core ∪ `locale/<locale>/`；binding = [`failure-registry-binding.yaml`](../../workflow/translation/registry/failure-registry-binding.yaml)（`pattern_ids`；非第二套 taxonomy）
 - [x] Target Lexical Realization（F18／JA-F12）：core `target_lexical_realization_error` + ja `shared_cjk_lexical_realization` + `lexical_units` + fixture [`compound-xiaoyuan-huiyilu`](../../workflow/translation/examples/compound-xiaoyuan-huiyilu.yaml)（**不**堆 JA prompt 例句）
+- [x] Source Readiness（I26）：step 2b + `source_review`／`source_version`／`text_origin=llm_drafted` + `source_readiness` 欄 + fixture [`source-readiness-brochure-question`](../../../workflow/translation/examples/source-readiness-brochure-question.yaml)；evidence [`2026-12-21-source-readiness-brochure`](evidence/2026-12-21-source-readiness-brochure.md)（原文問題回報上游，譯文不代修）
 
 ### Phase 4 — 可選（不擋 v0）
 

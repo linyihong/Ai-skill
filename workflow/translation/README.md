@@ -36,6 +36,7 @@ Meaning → Semantic Roles → Target Syntax／Naturalness → Target Expression
 | I21 | incomplete_source_must_not_be_completed → **BLOCK** |
 | I22 | PASS／REVIEW／BLOCK — uncertainty alone ≠ REVIEW |
 | I23 | Kinship／address via reference_resolution — no sole fixed gloss |
+| I26 | Source defects → `source_review` upstream；translate frozen `source_version`；no silent repair in target |
 
 跨域 pattern：[`traceable-evidence`](../cross-cutting/traceable-evidence/README.md)（編號用 `TE` 前綴，與上表 I1–I23 無關）。`translation-decision` 的 candidates + infeasible reason 實作 TE1；selection policy／rationale／decision_basis 與 finality `review.reason[]` 實作 TE4；I22 實作 TE5。
 
@@ -55,6 +56,7 @@ Binding ≠ pattern definition。`pattern_ids` 是 registry references，不是�
 | --- | --- |
 | Lifecycle | [`execution-flow.md`](execution-flow.md) |
 | Context | [`contracts/translation-context.yaml`](contracts/translation-context.yaml) |
+| Source readiness | [`contracts/source.yaml`](contracts/source.yaml) `source_review`（I26） |
 | Analysis | [`contracts/expression-analysis.yaml`](contracts/expression-analysis.yaml) |
 | Decision | [`contracts/translation-decision.yaml`](contracts/translation-decision.yaml) |
 | Failure Pattern | [`contracts/failure-pattern.yaml`](contracts/failure-pattern.yaml) |

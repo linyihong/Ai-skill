@@ -13,16 +13,59 @@ required_fields:
   translation_context_ref: { type: ref, to: translation.translation-context }
 
 optional_fields:
-  text_origin: { type: enum, values: [script, asr, ocr, human, translated] }
+  text_origin:
+    type: enum
+    values: [script, asr, ocr, human, translated, llm_drafted]
+    note: llm_drafted includes human-edited LLM drafts; raises source_review priority
   segment_id: { type: text }
   evidence_refs: { type: list }
   semantic_context: { type: object, note: e.g. NVP dialogue.semantic_context }
+  source_version:
+    type: text
+    note: >
+      Frozen source revision this decision consumed. Required when
+      source_review applies. Source revised → existing targets re-validate.
+  source_review:
+    type: object
+    applies_when: "content.type in [description, title, ui]; optional for subtitle"
+    fields:
+      status: { type: enum, values: [pass, review, not_evaluated] }
+      owner: { type: text, note: source owner who disposes findings }
+      findings:
+        type: list
+        item_fields:
+          kind:
+            type: enum
+            values:
+              - template_register
+              - term_inconsistency
+              - heading_body_mismatch
+              - locale_lexical_fit
+              - incomplete_or_ambiguous
+          span: { type: text }
+          note: { type: text }
+          suggestion:
+            type: text
+            optional: true
+            note: upstream suggestion only — Selection MUST NOT apply it
+          disposition:
+            type: enum
+            values: [open, accepted_upstream, rejected_upstream, waived]
 
 invariants:
   - id: I3
     rule: no src/dst-only Translation Decision path — translation_context_ref required
   - rule: dst is OUTPUT of a decision, never a substitute for TranslationContext
+  - id: I26
+    rule: >
+      Source defects (template／LLM-like register, term inconsistency,
+      heading-body mismatch, locale lexical misfit) route upstream via
+      source_review. Selection MUST NOT silently repair source facts,
+      structure, or terminology in target (I14／I18). Translate a frozen
+      source_version; open findings cap Finality at needs_review.
 
 forbidden:
   - decision_input_shape_src_dst_only
   - inventing_target_locale_from_dst_language_guess
+  - silent_source_repair_in_target
+  - applying_source_review_suggestion_without_upstream_disposition

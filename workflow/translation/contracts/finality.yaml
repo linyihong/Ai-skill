@@ -27,8 +27,8 @@ optional_fields:
         type: list
         note: >
           Explicit reasons only (reference_ambiguous, character_voice_unknown,
-          modality_uncertain, human_gate_sensitive). Empty reason + required=true
-          is invalid.
+          modality_uncertain, human_gate_sensitive, source_readiness_open).
+          Empty reason + required=true is invalid.
   blocking_reasons: { type: list }
   waivers: { type: list }
 
@@ -56,6 +56,7 @@ review_when:  # → status=needs_review
     - reference_ambiguous
     - character_voice_or_gendered_expression_unbound_when_required
     - platform_sensitive_content_gate
+    - source_readiness == review with open findings  # reason source_readiness_open (I26)
   forbidden_as_sole_review_reason:
     - not_word_for_word
     - multiple_feasible_candidates_exist

@@ -12,6 +12,7 @@ Phase 1 = **doc-only**. No test runner.
 | [`laopo-false-cognate.yaml`](laopo-false-cognate.yaml) | **P0** — 老婆→お婆さん；JA-F01 false cognate |
 | [`shuoleshe-liangju.yaml`](shuoleshe-liangju.yaml) | **P0** — 我说了她两句；JA-F02 construction |
 | [`ep8-ja-walkthrough.yaml`](ep8-ja-walkthrough.yaml) | **Dogfood** — ep8 26 cues zh→ja；needs human review |
+| [`source-readiness-brochure-question.yaml`](source-readiness-brochure-question.yaml) | **P0** — 型錄原文模板腔／術語不一致；I26 回報上游，不在譯文代修 |
 | [`literal.yaml`](literal.yaml) | literal |
 | [`idiom.yaml`](idiom.yaml) | idiom |
 | [`slang.yaml`](slang.yaml) | slang |
@@ -76,6 +77,16 @@ A+B **PASS**（2026-09-22）：[`08-static-walkthrough-pass.md`](../../../plans/
 4. 妻の振る舞い → semantic_expansion fail（JA-F04／I18）
 
 見 [`12`](../../../plans/active/2026-09-22-1000-translation-decision-workflow/12-ja-pragmatic-lexical.md)、evidence `2026-09-29-ep7-ja-dogfood`。
+
+## Static walkthrough H（型錄原文就緒）
+
+1. `content.type=description` → 跑 step 2b Source Readiness（I26）
+2. 原文「急單明天要交，哪條線排得進去？」→ `template_register`；工單／製令混用 → `term_inconsistency`
+3. 建議改寫只寫進 `source_review.findings[].suggestion`，交原文 owner
+4. Selection 照凍結的 `source_version` 翻；不得自行套用建議或統一術語
+5. findings 未處置 → `needs_review`（`source_readiness_open`）；原文改版 → 譯文重驗
+
+見 [`source-readiness-brochure-question.yaml`](source-readiness-brochure-question.yaml)。
 
 ## Static walkthrough F（ep8 JA — human review）
 

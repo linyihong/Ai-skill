@@ -131,6 +131,9 @@ rules:
     check: >
       Fluency/naturalness review must not alter roles, entities, temporal,
       polarity, or intent (I16). Distinct from grammatical (F4).
+      For content.type=description, judge against target-locale genre norms
+      (e.g. B2B brochure copy); faithfully copying source template sentence
+      patterns is not a naturalness pass (I26).
     default_on_mismatch: review
     reason_code: unnatural_surface_realization
 
@@ -226,6 +229,48 @@ rules:
     default_on_mismatch: fail
     reason_code: source_truncated
 
+  - id: source_register_template_tone
+    column: source_readiness
+    check: >
+      content.type description／title／ui: source copy with template or
+      LLM-like register (stock slogans, stacked 既…也…／讓…就能…, three-verb
+      chains, literary particles in casual question headings, elided objects)
+      → review upstream with span + suggestion. Not a translation fail;
+      Selection still realizes the frozen source faithfully. I26.
+    default_on_mismatch: review
+    reason_code: source_template_register
+    examples:
+      - source: "急單明天要交，哪條線排得進去？"
+        upstream_suggestion: "急單明天要交貨，要排哪條產線？"
+        expect: review_upstream
+
+  - id: source_term_consistency
+    column: source_readiness
+    check: >
+      One referent uses one term across the source. Mixed terms for one
+      concept (工單／製令) → review upstream before Selection; target must
+      not unify or split terms on its own. I26.
+    default_on_mismatch: review
+    reason_code: source_term_inconsistency
+
+  - id: source_heading_body_alignment
+    column: source_readiness
+    check: >
+      Heading topic and its body／question topic align (heading about
+      efficiency, question about profit → review upstream). Target must not
+      re-title on its own. I26.
+    default_on_mismatch: review
+    reason_code: source_heading_body_mismatch
+
+  - id: source_locale_lexical_fit
+    column: source_readiness
+    check: >
+      Source lexemes fit the declared source locale (zh-TW copy using a
+      non-customary zh-TW term) → review upstream; product names may be
+      waived by owner. I26.
+    default_on_mismatch: review
+    reason_code: source_locale_lexical_misfit
+
   - id: no_scalar_quality
     column: meta
     check: forbid translation_quality / confidence scalar as closure
@@ -257,6 +302,8 @@ invariants:
     rule: incomplete_source_must_not_be_completed → blocked
   - id: I22
     rule: uncertainty alone ≠ needs_review; REVIEW needs explicit reason
+  - id: I26
+    rule: source defects route upstream via source_review; no silent repair in target
   - Selection Actor cannot self-close these rules
 
 p0_regression_fixtures:
@@ -266,3 +313,4 @@ p0_regression_fixtures:
   - examples/social-address-laozhang.yaml
   - examples/laopo-false-cognate.yaml
   - examples/shuoleshe-liangju.yaml
+  - examples/source-readiness-brochure-question.yaml

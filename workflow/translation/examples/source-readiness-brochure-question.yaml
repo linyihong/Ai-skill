@@ -1,0 +1,79 @@
+schema_version: translation-decision-example/v0
+id: TD-EX-008-source-readiness-brochure-question
+status: p0_regression_fixture
+source_case:
+  observed_io:
+    src: "急單明天要交，哪條線排得進去？"
+    dst_observed: "明日の納品に間に合うのはどのライン？"
+  failure_class:
+    - source_template_register      # I26 — upstream, not a translation fail
+    - source_term_inconsistency     # sibling spans mixed 工單／製令
+  note: >
+    B2B brochure (zh-TW → ja-JP), LLM-drafted source. Reviewer flagged the
+    source itself as template-toned: elided object (要交 vs 要交貨), clipped
+    potential complement (排得進去), short 線 where 產線 is customary.
+    The ja target faithfully inherited the tone; the right fix is upstream,
+    not a silent rewrite during Selection.
+
+translation_context:
+  source: { language: zh, locale: zh-TW }
+  target: { language: ja, locale: ja-JP, script: Jpan }
+  content: { type: description, subtype: brochure_pain_point_heading, decision_mode: faithful_translation }
+
+source:
+  text_origin: llm_drafted
+  source_version: v1-unreviewed
+  source_review:
+    status: review
+    owner: source_copy_owner
+    findings:
+      - kind: template_register
+        span: "急單明天要交，哪條線排得進去？"
+        note: elided object + clipped potential complement in a casual question heading
+        suggestion: "急單明天要交貨，要排哪條產線？"
+        disposition: open
+      - kind: term_inconsistency
+        span: "工單／製令"
+        note: one work-order concept named two ways across sibling sections
+        disposition: open
+
+constraints:
+  preserve: [factual_meaning, question_speech_act, urgency]
+  prohibit:
+    - silent_source_repair_in_target
+    - applying_source_review_suggestion_without_upstream_disposition
+    - invented_information
+
+selection:
+  policy: [preserve_meaning, target_genre_naturalness, avoid_source_structure_imitation]
+  note: >
+    Selection realizes the frozen source. Choosing natural ja for the same
+    meaning is allowed (I14／I15); adopting the upstream suggestion's wording
+    or unifying 工單／製令 in target is not, until the owner disposes findings.
+
+validation:
+  semantic: pass
+  naturalness: review
+  source_readiness: review
+
+finality:
+  status: needs_review
+  review:
+    required: true
+    reason: [source_readiness_open]
+  note: >
+    accepted only after findings are disposed upstream, source_version is
+    frozen, and the target is re-validated against that version.
+
+regression_fixtures:
+  - name: open source findings cap Finality
+    source_review.status: review
+    expect:
+      finality.status: needs_review
+      review.reason: [source_readiness_open]
+  - name: target silently adopts upstream suggestion
+    dst: "明日納品の急ぎの製造指図は、どの生産ラインに入れる？"
+    source_version: v1-unreviewed
+    expect:
+      violation: silent_source_repair_in_target
+      finality.accepted: false
