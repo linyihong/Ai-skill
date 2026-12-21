@@ -145,12 +145,13 @@ Ai-skill 已有 Loop-first／Governance-first 與 ERA v2（Evidence constrains D
 - [x] Ep8 contract revision（I21–I23）：[`13`](13-ep8-contract-revision.md)
 - [x] Locale-layered Failure Registry：[`14`](14-locale-layered-failure-registry.md) — core ∪ `locale/<locale>/`；binding = [`failure-registry-binding.yaml`](../../workflow/translation/registry/failure-registry-binding.yaml)（`pattern_ids`；非第二套 taxonomy）
 - [x] Target Lexical Realization（F18／JA-F12）：core `target_lexical_realization_error` + ja `shared_cjk_lexical_realization` + `lexical_units` + fixture [`compound-xiaoyuan-huiyilu`](../../workflow/translation/examples/compound-xiaoyuan-huiyilu.yaml)（**不**堆 JA prompt 例句）
-- [x] Source Readiness（I26）：step 2b + `source_review`／`source_version`／`text_origin=llm_drafted` + `source_readiness` 欄 + fixture [`source-readiness-brochure-question`](../../../workflow/translation/examples/source-readiness-brochure-question.yaml)；evidence [`2026-12-21-source-readiness-brochure`](evidence/2026-12-21-source-readiness-brochure.md)（原文問題回報上游，譯文不代修）
+- [x] Source Readiness Phase A（I26–I29）：step 0a／0b + 語言中立契約 [`source-readiness.yaml`](../../../workflow/translation/contracts/source-readiness.yaml)（版本綁定、來源≠判決、genre-aware、四責歸責）+ `source_quality`／`source_consistency` 欄 + candidate F19 + fixture [`source-readiness-brochure-question`](../../../workflow/translation/examples/source-readiness-brochure-question.yaml)；evidence [`2026-12-21-source-readiness-brochure`](evidence/2026-12-21-source-readiness-brochure.md)
 
 ### Phase 4 — 可選（不擋 v0）
 
 - [ ] document／UI／dubbing adapter
 - [ ] `route.workflow.translation` + runtime 投影（需 Phase 3 證據）
+- [ ] Source Readiness Phase B：≥3 個消費者（候選：翻譯、產品型錄、技術文件、行銷內容、UI 文案）不分叉欄位地使用同一份契約，且 ≥2 種原文語言、≥2 種文體 dogfood 後，升格 `workflow/cross-cutting/source-readiness/`；必要時才另立 source-content-quality workflow。未達前不建新 route、agent 或全域 prompt
 
 ## Out of Scope（v0／Phase 1）
 

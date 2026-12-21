@@ -16,41 +16,24 @@ optional_fields:
   text_origin:
     type: enum
     values: [script, asr, ocr, human, translated, llm_drafted]
-    note: llm_drafted includes human-edited LLM drafts; raises source_review priority
+    note: >
+      Provenance only (I28). llm_drafted includes human-edited LLM drafts.
+      Never an input to the readiness verdict.
   segment_id: { type: text }
   evidence_refs: { type: list }
   semantic_context: { type: object, note: e.g. NVP dialogue.semantic_context }
   source_version:
     type: text
     note: >
-      Frozen source revision this decision consumed. Required when
-      source_review applies. Source revised → existing targets re-validate.
-  source_review:
-    type: object
-    applies_when: "content.type in [description, title, ui]; optional for subtitle"
-    fields:
-      status: { type: enum, values: [pass, review, not_evaluated] }
-      owner: { type: text, note: source owner who disposes findings }
-      findings:
-        type: list
-        item_fields:
-          kind:
-            type: enum
-            values:
-              - template_register
-              - term_inconsistency
-              - heading_body_mismatch
-              - locale_lexical_fit
-              - incomplete_or_ambiguous
-          span: { type: text }
-          note: { type: text }
-          suggestion:
-            type: text
-            optional: true
-            note: upstream suggestion only — Selection MUST NOT apply it
-          disposition:
-            type: enum
-            values: [open, accepted_upstream, rejected_upstream, waived]
+      Locked source revision this decision consumed. Required when source
+      readiness applies. Source revised → readiness re-runs and existing
+      targets re-validate (I27).
+  source_readiness_ref:
+    type: ref
+    to: content.source-readiness
+    note: >
+      Required for genres listed in source-readiness.scope.required_for_genres.
+      Valid only when its reviewed_version == source_version (I27).
 
 invariants:
   - id: I3
@@ -58,11 +41,10 @@ invariants:
   - rule: dst is OUTPUT of a decision, never a substitute for TranslationContext
   - id: I26
     rule: >
-      Source defects (template／LLM-like register, term inconsistency,
-      heading-body mismatch, locale lexical misfit) route upstream via
-      source_review. Selection MUST NOT silently repair source facts,
-      structure, or terminology in target (I14／I18). Translate a frozen
-      source_version; open findings cap Finality at needs_review.
+      Source issues route upstream via source readiness. Selection MUST NOT
+      silently repair source facts, structure, or terminology in target
+      (I14／I18), nor apply owner-facing suggestions. Translate a locked
+      source_version.
 
 forbidden:
   - decision_input_shape_src_dst_only

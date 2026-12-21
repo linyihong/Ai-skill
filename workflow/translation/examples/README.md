@@ -12,7 +12,7 @@ Phase 1 = **doc-only**. No test runner.
 | [`laopo-false-cognate.yaml`](laopo-false-cognate.yaml) | **P0** — 老婆→お婆さん；JA-F01 false cognate |
 | [`shuoleshe-liangju.yaml`](shuoleshe-liangju.yaml) | **P0** — 我说了她两句；JA-F02 construction |
 | [`ep8-ja-walkthrough.yaml`](ep8-ja-walkthrough.yaml) | **Dogfood** — ep8 26 cues zh→ja；needs human review |
-| [`source-readiness-brochure-question.yaml`](source-readiness-brochure-question.yaml) | **P0** — 型錄原文模板腔／術語不一致；I26 回報上游，不在譯文代修 |
+| [`source-readiness-brochure-question.yaml`](source-readiness-brochure-question.yaml) | **P0** — 型錄原文不合文體／術語不一致；I26–I29 回報上游、綁版本、來源≠判決、四責分開 |
 | [`literal.yaml`](literal.yaml) | literal |
 | [`idiom.yaml`](idiom.yaml) | idiom |
 | [`slang.yaml`](slang.yaml) | slang |
@@ -80,11 +80,11 @@ A+B **PASS**（2026-09-22）：[`08-static-walkthrough-pass.md`](../../../plans/
 
 ## Static walkthrough H（型錄原文就緒）
 
-1. `content.type=description` → 跑 step 2b Source Readiness（I26）
-2. 原文「急單明天要交，哪條線排得進去？」→ `template_register`；工單／製令混用 → `term_inconsistency`
-3. 建議改寫只寫進 `source_review.findings[].suggestion`，交原文 owner
-4. Selection 照凍結的 `source_version` 翻；不得自行套用建議或統一術語
-5. findings 未處置 → `needs_review`（`source_readiness_open`）；原文改版 → 譯文重驗
+1. Source Intake：`content_genre=product_catalog`、`source_version=v1`、`text_origin=llm_drafted`（只是來源）
+2. 0b Readiness（獨立審查者）：問句標題 → `source_quality` / `genre_nonconformance`（附文體證據，非關鍵詞）；工單／製令 → `source_consistency`
+3. 建議改寫只給原文 owner；Selection 照 v1 翻，不得自行套用建議或統一術語（I26；candidate F19）
+4. issues 未處置 → `needs_review`（`source_readiness_open`）；改成 v2 → v1 審查失效，未重審即 `blocked`（I27）
+5. 歸責（I29）：譯文忠實保留原文語氣 → 原文問題，不算翻譯失敗；日文不像日文型錄 → 目標語品質
 
 見 [`source-readiness-brochure-question.yaml`](source-readiness-brochure-question.yaml)。
 

@@ -6,14 +6,12 @@ source_case:
     src: "急單明天要交，哪條線排得進去？"
     dst_observed: "明日の納品に間に合うのはどのライン？"
   failure_class:
-    - source_template_register      # I26 — upstream, not a translation fail
-    - source_term_inconsistency     # sibling spans mixed 工單／製令
+    - source_genre_nonconformance   # source_quality — upstream, not a translation fail (I29)
+    - source_term_inconsistency     # source_consistency — sibling spans mixed 工單／製令
   note: >
-    B2B brochure (zh-TW → ja-JP), LLM-drafted source. Reviewer flagged the
-    source itself as template-toned: elided object (要交 vs 要交貨), clipped
-    potential complement (排得進去), short 線 where 產線 is customary.
-    The ja target faithfully inherited the tone; the right fix is upstream,
-    not a silent rewrite during Selection.
+    B2B product catalog (zh-TW → ja-JP). Reader feedback: the source itself
+    reads as generated copy. The ja target faithfully inherited the tone;
+    the fix is upstream, not a silent rewrite during Selection.
 
 translation_context:
   source: { language: zh, locale: zh-TW }
@@ -21,21 +19,34 @@ translation_context:
   content: { type: description, subtype: brochure_pain_point_heading, decision_mode: faithful_translation }
 
 source:
-  text_origin: llm_drafted
-  source_version: v1-unreviewed
-  source_review:
-    status: review
-    owner: source_copy_owner
-    findings:
-      - kind: template_register
-        span: "急單明天要交，哪條線排得進去？"
-        note: elided object + clipped potential complement in a casual question heading
-        suggestion: "急單明天要交貨，要排哪條產線？"
-        disposition: open
-      - kind: term_inconsistency
-        span: "工單／製令"
-        note: one work-order concept named two ways across sibling sections
-        disposition: open
+  text_origin: llm_drafted   # provenance only (I28)
+  source_version: v1
+  source_readiness_ref: SR-v1
+
+source_readiness_review:  # contracts/source-readiness.yaml
+  id: SR-v1
+  reviewed_version: v1
+  content_genre: product_catalog
+  reviewer_role: independent
+  status: review
+  dimensions:
+    source_quality: review
+    source_consistency: review
+  issues:
+    - dimension: source_quality
+      kind: genre_nonconformance
+      span: "急單明天要交，哪條線排得進去？"
+      evidence: >
+        Catalog question heading elides its object (交 vs 交貨) and uses a
+        clipped potential complement; reads as generated copy rather than the
+        genre's plain question.
+      suggestion: "急單明天要交貨，要排哪條產線？"
+      disposition: open
+    - dimension: source_consistency
+      kind: term_inconsistency
+      span: "工單／製令"
+      evidence: one work-order concept named two ways across sibling sections
+      disposition: open
 
 constraints:
   preserve: [factual_meaning, question_speech_act, urgency]
@@ -47,14 +58,15 @@ constraints:
 selection:
   policy: [preserve_meaning, target_genre_naturalness, avoid_source_structure_imitation]
   note: >
-    Selection realizes the frozen source. Choosing natural ja for the same
-    meaning is allowed (I14／I15); adopting the upstream suggestion's wording
-    or unifying 工單／製令 in target is not, until the owner disposes findings.
+    Selection realizes locked v1. Natural ja for the same meaning is allowed
+    (I14／I15); adopting the owner-facing suggestion or unifying 工單／製令 in
+    target is not, until the owner disposes issues and issues a new version.
 
 validation:
   semantic: pass
-  naturalness: review
-  source_readiness: review
+  naturalness: review        # target_language_quality — genre-aware (I29)
+  source_quality: review
+  source_consistency: review
 
 finality:
   status: needs_review
@@ -62,18 +74,45 @@ finality:
     required: true
     reason: [source_readiness_open]
   note: >
-    accepted only after findings are disposed upstream, source_version is
-    frozen, and the target is re-validated against that version.
+    accepted only after the owner revises, a new source_version gets its own
+    independent review with status=pass, and the target is re-validated.
 
 regression_fixtures:
-  - name: open source findings cap Finality
-    source_review.status: review
+  - name: open source issues cap Finality
+    source_readiness_review.status: review
     expect:
       finality.status: needs_review
       review.reason: [source_readiness_open]
-  - name: target silently adopts upstream suggestion
+
+  - name: review does not carry over to a new version (I27)
+    source_version: v2
+    source_readiness_review.reviewed_version: v1
+    expect:
+      source_quality: not_evaluated
+      finality.status: blocked
+      reason: required_source_readiness_missing_or_stale
+
+  - name: source author cannot self-pass (I27)
+    source_readiness_review: { reviewed_version: v2, reviewer_role: source_author, status: pass }
+    expect:
+      source_readiness_version_binding: fail
+
+  - name: provenance is not a verdict (I28)
+    source: { text_origin: human, source_version: v1 }
+    span: "急單明天要交，哪條線排得進去？"
+    expect:
+      source_quality: review   # same issue, same verdict regardless of origin
+
+  - name: target silently adopts upstream suggestion (candidate F19)
     dst: "明日納品の急ぎの製造指図は、どの生産ラインに入れる？"
-    source_version: v1-unreviewed
+    source_version: v1
     expect:
       violation: silent_source_repair_in_target
       finality.accepted: false
+
+  - name: attribution — inherited source tone is not a fidelity failure (I29)
+    dst: "明日の納品に間に合うのはどのライン？"
+    expect:
+      semantic: pass
+      source_quality: review
+      translation_fidelity_failure: false

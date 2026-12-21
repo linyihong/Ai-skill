@@ -56,7 +56,7 @@ review_when:  # → status=needs_review
     - reference_ambiguous
     - character_voice_or_gendered_expression_unbound_when_required
     - platform_sensitive_content_gate
-    - source_readiness == review with open findings  # reason source_readiness_open (I26)
+    - source_quality or source_consistency == review with open issues  # reason source_readiness_open (I26)
   forbidden_as_sole_review_reason:
     - not_word_for_word
     - multiple_feasible_candidates_exist
@@ -67,6 +67,7 @@ block_when:  # → status=blocked
     - source_truncated_or_incomplete
     - missing_required_translation_context
     - missing_required_reference_resolution_for_kinship_dialogue
+    - required_source_readiness_missing_or_stale  # reviewed_version ≠ source_version (I27)
     - hard_constraint_fail_without_waiver_path
       # e.g. invented_information=fail, kinship residue=fail, false_cognate sole candidate
   note: I21 — incomplete_source_must_not_be_completed

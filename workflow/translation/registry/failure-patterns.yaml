@@ -287,6 +287,26 @@ patterns:
       Symptom family: 校园回忆录 → 校园の思い出録; JA-F12 manifests.
       Script-legal Han ≠ Japanese lexeme ≠ semantic equivalent ≠ natural pick.
 
+  - id: silent_source_repair_in_target
+    status: candidate  # I13 — active only via Governance Review
+    taxonomy_id: F19
+    scope: cross_locale
+    responsibility: constraint
+    classification: { type: silent_source_repair_in_target }
+    response:
+      constraint:
+        prohibit:
+          - rewriting_source_facts_structure_or_terms_in_target
+          - applying_owner_facing_suggestion_before_upstream_disposition
+      validation: { column: semantic, rule: source_term_consistency }
+    note: >
+      Target "fixes" an unreviewed or open source issue (unifies terms,
+      re-titles, adopts upstream rewording) so source and target diverge and
+      the source owner never sees the issue. Distinct from F10／F9 (adding
+      unsupported content). Source issues themselves are not translation
+      failures — route via contracts/source-readiness.yaml (I26／I29).
+      Not bound in failure-registry-binding until active.
+
 disposition_question: >
   New dogfood error → new core concept, or locale manifestation of existing core?
   Never "append another case to the Selection prompt".

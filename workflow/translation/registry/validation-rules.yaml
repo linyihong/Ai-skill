@@ -131,9 +131,10 @@ rules:
     check: >
       Fluency/naturalness review must not alter roles, entities, temporal,
       polarity, or intent (I16). Distinct from grammatical (F4).
-      For content.type=description, judge against target-locale genre norms
-      (e.g. B2B brochure copy); faithfully copying source template sentence
-      patterns is not a naturalness pass (I26).
+      Judge against target-locale genre norms (content_genre, e.g. product
+      catalog vs UI vs subtitle). Faithful is not natural: copying source
+      template sentence patterns is not a naturalness pass; record it as
+      target_language_quality, not as a source or fidelity issue (I29).
     default_on_mismatch: review
     reason_code: unnatural_surface_realization
 
@@ -229,47 +230,59 @@ rules:
     default_on_mismatch: fail
     reason_code: source_truncated
 
-  - id: source_register_template_tone
-    column: source_readiness
+  - id: source_genre_conformance
+    column: source_quality
     check: >
-      content.type description／title／ui: source copy with template or
-      LLM-like register (stock slogans, stacked 既…也…／讓…就能…, three-verb
-      chains, literary particles in casual question headings, elided objects)
-      → review upstream with span + suggestion. Not a translation fail;
-      Selection still realizes the frozen source faithfully. I26.
+      Genre-aware, language-agnostic (contracts/source-readiness.yaml
+      genre_criteria + detection_signals): repeated template structure,
+      abstraction without specifics, questions that ask nothing, structure
+      that follows a generator template instead of the genre convention →
+      review upstream with span + evidence. Keyword lists never decide;
+      text_origin never decides (I28). Not a translation fail (I29).
     default_on_mismatch: review
-    reason_code: source_template_register
+    reason_code: source_genre_nonconformance
+    forbidden: keyword_blacklist_as_verdict
     examples:
-      - source: "急單明天要交，哪條線排得進去？"
+      - genre: product_catalog
+        source: "急單明天要交，哪條線排得進去？"
+        evidence: question heading elides its object and reads as generated copy, not the genre's plain question
         upstream_suggestion: "急單明天要交貨，要排哪條產線？"
         expect: review_upstream
 
   - id: source_term_consistency
-    column: source_readiness
+    column: source_consistency
     check: >
-      One referent uses one term across the source. Mixed terms for one
-      concept (工單／製令) → review upstream before Selection; target must
-      not unify or split terms on its own. I26.
+      One referent uses one term across the source (terminology, product
+      names, roles, titles). Mixed terms → review upstream before Selection;
+      target must not unify or split terms on its own (I26). If the target
+      also mixes terms, record both sides (I29).
     default_on_mismatch: review
     reason_code: source_term_inconsistency
 
   - id: source_heading_body_alignment
-    column: source_readiness
+    column: source_quality
     check: >
-      Heading topic and its body／question topic align (heading about
-      efficiency, question about profit → review upstream). Target must not
-      re-title on its own. I26.
+      Heading topic and its body／question topic align. Mismatch → review
+      upstream; target must not re-title on its own (I26).
     default_on_mismatch: review
     reason_code: source_heading_body_mismatch
 
   - id: source_locale_lexical_fit
-    column: source_readiness
+    column: source_quality
     check: >
-      Source lexemes fit the declared source locale (zh-TW copy using a
-      non-customary zh-TW term) → review upstream; product names may be
-      waived by owner. I26.
+      Source lexemes fit the declared source locale → review upstream;
+      product names may be waived by the owner.
     default_on_mismatch: review
     reason_code: source_locale_lexical_misfit
+
+  - id: source_readiness_version_binding
+    column: mechanical
+    check: >
+      For required genres, source_readiness_ref exists, its reviewed_version
+      == source_version, and status=pass comes from reviewer_role=independent.
+      Missing or stale review → not_evaluated, never inherited (I27).
+    default_on_mismatch: fail
+    reason_code: source_readiness_missing_or_stale
 
   - id: no_scalar_quality
     column: meta
@@ -303,7 +316,13 @@ invariants:
   - id: I22
     rule: uncertainty alone ≠ needs_review; REVIEW needs explicit reason
   - id: I26
-    rule: source defects route upstream via source_review; no silent repair in target
+    rule: source issues route upstream via source readiness; no silent repair in target
+  - id: I27
+    rule: readiness review valid only for reviewed_version == source_version; never inherited
+  - id: I28
+    rule: text_origin is provenance, not verdict; genre-aware evidence, not keyword detection
+  - id: I29
+    rule: source_quality ≠ source_consistency ≠ translation_fidelity ≠ target_language_quality; attribute each finding
   - Selection Actor cannot self-close these rules
 
 p0_regression_fixtures:

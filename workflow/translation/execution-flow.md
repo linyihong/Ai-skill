@@ -5,12 +5,13 @@ Canonical lifecycle。欄位 SoT 在 [`contracts/`](contracts/)。**不要**寫 
 ## Lifecycle
 
 ```text
+0a. Source Intake              → text + text_origin + source_version + content_genre + owner
+0b. Source Readiness Review（I26–I29；source-readiness contract；subtitle 可選）
+    ├── PASS   → Source Locked（source_version 凍結）
+    └── REVIEW → Upstream Feedback → owner 改版 → 新 version 重跑 0b（審查不沿用）
 0. Bind TranslationContext     → locale + content.type + speaker/addressee/scene
 1. Locale Resolution           → bind only; ≠ Language Detection
 2. Content-Type Resolution
-2b. Source Readiness Review（I26；description／title／ui 必跑，subtitle 可選）
-   ├── 原文問題 → source_review.findings → 回報原文 owner（Selection 不代修）
-   └── 翻譯綁定已凍結的 source_version；findings 未處置 → Finality 最多 REVIEW
 3. Reference / Identity Resolution  ← dialogue kinship／pronouns（I23）
 4. Title Structure Analysis    → when content.type=title
 5. Expression + Semantic Analysis
@@ -55,21 +56,28 @@ Loop Interfaces 與 telemetry：[`adapters/repair-loop.md`](adapters/repair-loop
 
 禁止：不確定 → 一律 REVIEW。詳見 [`finality.yaml`](contracts/finality.yaml)、[`13`](../../../plans/active/2026-09-22-1000-translation-decision-workflow/13-ep8-contract-revision.md)。
 
-## Source Readiness（step 2b／I26）
+## Source Readiness（step 0a–0b／I26–I29）
 
-原文不是預設定稿。型錄、說明、標題、UI 文案常見 AI 起草或模板腔，
-I14／I18 又禁止譯者在譯文裡改寫原文事實、結構與術語，所以原文問題必須往上游回報：
+原文不是預設定稿。型錄、行銷、技術文件、標題、UI 文案可能在進入翻譯前就有品質問題；
+I14／I18 又禁止譯文代修原文，所以原文問題必須往上游回報。
+契約 SoT：[`source-readiness.yaml`](contracts/source-readiness.yaml)（語言中立、不含目標語欄位；翻譯是第一個消費者）。
 
-| 檢查 | 例 | 規則 |
+- **只回報、不修改（I26）**：審查者與下游都不得改原文；改寫建議只給原文 owner。
+- **綁定版本（I27）**：`reviewed_version` 必須等於 `source_version`；原文改版 → 舊審查失效、重跑 0b，既有譯文重驗。
+- **來源不是判決（I28）**：`text_origin=llm_drafted` 只是來源紀錄；人工撰寫也不免審。依文體標準與語言中立訊號判斷，不用關鍵詞黑名單。
+- **四種品質分開歸責（I29）**：
+
+| 責任 | 問題 | 驗收欄 |
 | --- | --- | --- |
-| 模板／AI 語氣 | 問句標題省略受詞、「既…也…」堆疊、空泛標語 | `source_register_template_tone` |
-| 術語不一致 | 同一概念混用兩個詞（工單／製令） | `source_term_consistency` |
-| 標題與內文不對齊 | 標題講效率，問句講利潤 | `source_heading_body_alignment` |
-| 地區用詞 | zh-TW 文案用非慣用詞 | `source_locale_lexical_fit` |
+| Source Quality | 原文適不適合進入下游（文體、具體性、標題與內文、完整性） | `source_quality` |
+| Source Consistency | 原文內部概念與用詞是否一致 | `source_consistency` |
+| Translation Fidelity | 譯文是否保留原文內容（角色、否定、關係、無新增） | semantic／semantic_roles／modality／semantic_expansion… |
+| Target-language Quality | 譯文是否符合目標語同類文體（忠實≠自然） | naturalness／register／lexical… |
 
-- 輸出寫入 [`source.yaml`](contracts/source.yaml) 的 `source_review`；改寫建議只給原文 owner，Selection 不套用。
-- 原文定稿後標 `source_version`，再翻譯。原文改版 → 既有譯文要對新版本重驗。
-- 原文 AI 腔不等於譯文自然度通過：描述類文案的 naturalness 以目標語同類文體為準（`naturalness_under_I16`）。
+歸責：原文不自然而譯文忠實 → 原文問題；原文正確而譯文漏否定 → 翻譯問題；
+原文正確、譯文忠實但不自然 → 目標語品質問題；原文與譯文術語都不一致 → 兩端都留證據。
+
+Phase A 寄居 `workflow/translation/`；≥3 個消費者收斂後再升格 `workflow/cross-cutting/`（見契約 `scope.promotion`）。
 
 ## Failure registry binding（step 7–8）
 
@@ -98,7 +106,8 @@ Core failure-patterns    locale/<target>/failure-patterns
 
 - 固定 姐夫=義兄さん／女强人=バリバリ… 當唯一答案（I10／I23）
 - 補全 truncated source（I21）
-- 在譯文裡順手修原文的語氣、術語或結構，而不回報上游（I26）
+- 在譯文裡順手修原文的語氣、術語或結構，而不回報上游（I26；candidate F19）
+- 沿用舊版本原文的審查結果（I27）；用 AI 詞彙黑名單或 `text_origin` 判定原文品質（I28）
 - `if locale: += 例句` prompt 膨脹
 - Phase 4 route／provider 寫進本檔
 

@@ -54,14 +54,28 @@ dimensions:
     type: enum
     values: [pass, fail, review]
     note: >
-      Under I16／I18 — must not expand semantics for fluency. Description
-      copy is judged against target-locale genre norms, not source tone (I26).
-  source_readiness:
+      Under I16／I18 — must not expand semantics for fluency. Judged against
+      target-locale genre norms, not source tone (target_language_quality, I29).
+  source_quality:
     type: enum
     values: [pass, review, not_evaluated]
     note: >
-      Projection of source.source_review (I26). Upstream disposition only —
-      review here never licenses Selection to rewrite source content.
+      Projection of source-readiness dimensions.source_quality for the locked
+      source_version (I27). Upstream responsibility; review here never licenses
+      Selection to rewrite source content (I26).
+  source_consistency:
+    type: enum
+    values: [pass, review, not_evaluated]
+    note: Projection of source-readiness dimensions.source_consistency (I27).
+
+quality_responsibilities:
+  note: >
+    Four separate acceptance responsibilities (I29); see
+    contracts/source-readiness.yaml §attribution. Never one score.
+  source_quality: [source_quality]
+  source_consistency: [source_consistency]
+  translation_fidelity: [semantic, semantic_roles, modality, semantic_expansion, intent, completeness, invented_information]
+  target_language_quality: [naturalness, register, lexical, grammatical, syntactic, terminology]
 
 locale_consistency:
   status: { type: enum, values: [pass, fail, review] }
@@ -127,7 +141,11 @@ invariants:
   - id: I20
     rule: Meaning-correct + register drift → register fail or review
   - id: I26
-    rule: Source defects route upstream via source_review; Selection never repairs source in target
+    rule: Source issues route upstream via source readiness; Selection never repairs source in target
+  - id: I27
+    rule: source_quality／source_consistency valid only for reviewed_version == source_version
+  - id: I29
+    rule: Inherited source issues are not translation failures; fidelity failures are not excused by source issues
   - rule: Selection Actor MUST NOT self-close locale/name/invented/expansion/roles/modality/mechanical
   - rule: untranslated kinship in ja-JP → locale_consistency fail
   - rule: Forbidden to hard-fail all non-katakana foreign names

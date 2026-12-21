@@ -1,0 +1,168 @@
+schema_version: artifact-record/v1
+id: content.source-readiness
+status: draft
+runtime_projection:
+  enabled: false
+  reason: workflow-local；Phase A doc-only；first consumer = translation
+
+record: source_readiness_review
+purpose: >
+  Consumer-neutral, language-agnostic review of source content BEFORE any
+  downstream processing. Translation is consumer #1; the contract carries no
+  target-locale or translation fields. It answers one question: is this
+  source version fit to enter downstream work? It finds issues, cites
+  evidence, and reports to the source owner. It has NO authority to modify
+  the source.
+
+scope:
+  phase: A  # hosted inside workflow/translation/ until promotion criteria hold
+  required_for_genres: [product_catalog, marketing, technical_doc, ui, title]
+  optional_for_genres: [subtitle]
+  promotion:
+    target: >
+      workflow/cross-cutting/source-readiness/ as a reference contract; a
+      separate source-content-quality workflow only if a stage is warranted.
+    criteria:
+      - ">=3 converged consumers instantiate this contract without forking fields (cross-cutting bar)"
+      - ">=2 source languages and >=2 genres dogfooded with no language-specific fields"
+    candidate_consumers: [translation, product_catalog, technical_documentation, marketing_content, ui_content]
+    until_then: no new route, no new agent, no global prompt expansion
+
+lifecycle:
+  - step: source_intake
+    records: [text, text_origin, source_version, content_genre, owner]
+  - step: readiness_review
+    output: one source_readiness_review bound to exactly one source_version
+  - step: on_pass
+    then: source_locked  # version frozen; downstream binds this version
+  - step: on_review
+    then: upstream_feedback  # owner revises → NEW source_version → re-review
+  - note: >
+      The reviewer never edits the source. A revision is a new version, not a
+      patch of the reviewed one, and needs its own review.
+
+required_fields:
+  source_ref: { type: ref, note: consumer source record, e.g. translation.source }
+  reviewed_version:
+    type: text
+    note: MUST equal the consumer's source_version for the review to be valid (I27)
+  content_genre:
+    type: enum
+    values: [product_catalog, marketing, technical_doc, ui, title, subtitle, other]
+    note: >
+      Genre drives criteria. Translation maps product_catalog／marketing／
+      technical_doc → TranslationContext content.type=description.
+  status: { type: enum, values: [pass, review, not_evaluated] }
+  reviewer_role:
+    type: enum
+    values: [independent, source_author, automated_precheck]
+    note: status=pass requires independent; other roles may only raise issues
+  dimensions:
+    source_quality: { type: enum, values: [pass, review, not_evaluated] }
+    source_consistency: { type: enum, values: [pass, review, not_evaluated] }
+  issues:
+    type: list
+    item_fields:
+      dimension: { type: enum, values: [source_quality, source_consistency] }
+      kind:
+        type: enum
+        values:
+          - genre_nonconformance          # quality
+          - repeated_template_structure   # quality
+          - abstract_without_specifics    # quality
+          - question_without_real_question  # quality
+          - heading_body_mismatch         # quality
+          - incomplete_or_unclear_logic   # quality
+          - locale_lexical_fit            # quality
+          - term_inconsistency            # consistency
+          - name_or_role_inconsistency    # consistency
+      span: { type: text }
+      evidence:
+        type: text
+        note: which genre criterion or signal fails, and why — never a bare keyword hit
+      suggestion:
+        type: text
+        optional: true
+        note: owner-facing only; no consumer may apply it
+      disposition: { type: enum, values: [open, accepted_upstream, rejected_upstream, waived] }
+
+optional_fields:
+  owner: { type: text }
+  reviewed_at: { type: text }
+  waivers: { type: list, note: owner-signed; e.g. product name kept despite locale_lexical_fit }
+
+genre_criteria:
+  product_catalog: concrete capabilities and benefits; claims specific and checkable
+  marketing: natural and persuasive for the genre; no vague, unsupported abstraction
+  technical_doc: precise and verifiable; terms consistent
+  ui: short, clear, actionable; one term per UI concept
+  title: topic matches body; no misleading hook
+  subtitle: fits context, character voice, and spoken register
+  note: >
+    Genre-level and language-agnostic. Locale-specific realization guidance
+    belongs in knowledge/, not in this contract.
+
+detection_signals:
+  note: Language-agnostic. Each issue's evidence cites a signal or a genre criterion.
+  signals:
+    - same template structure repeated across a passage
+    - abstract adjectives or claims with no concrete information
+    - question form that asks nothing specific or is never answered
+    - structure following a generator template rather than the genre's convention
+    - heading topic differs from body topic
+    - one concept named by multiple terms (terminology, product names, roles, titles)
+
+quality_responsibilities:
+  note: Four separate acceptance responsibilities. Never one translation_quality score.
+  source_quality: { owner: source owner, record: this contract }
+  source_consistency: { owner: source owner, record: this contract }
+  translation_fidelity:
+    owner: translation
+    record: validation semantic／semantic_roles／modality／semantic_expansion／invented_information／completeness
+  target_language_quality:
+    owner: target-language acceptance
+    record: validation naturalness／register／lexical — genre-aware, judged against target-locale genre norms
+
+attribution:
+  cases:
+    - case: source unnatural; target faithfully preserves it
+      record: source_quality issue
+      not: translation failure
+    - case: source correct; target drops negation, role, or content
+      record: translation_fidelity failure
+    - case: source correct; target faithful but unnatural for the target genre
+      record: target_language_quality issue
+    - case: source terms inconsistent; target also inconsistent
+      record: both — source_consistency issue AND target terminology evidence
+  rule: >
+    Every finding names its responsibility, or both with separate evidence.
+    Inherited source issues are not dumped into translation failure records,
+    and source issues do not excuse translation fidelity failures.
+
+invariants:
+  - id: I26
+    rule: Readiness review reports upstream only; neither reviewer nor downstream consumer modifies the source.
+  - id: I27
+    rule: >
+      A review is valid only while reviewed_version == source_version. A new
+      version invalidates it (Derived State Validity); no carry-over.
+  - id: I28
+    rule: >
+      Provenance is not a verdict. text_origin (incl. llm_drafted) MUST NOT
+      decide pass or review; human-authored source is not exempt. Review is
+      genre-aware evidence, not keyword detection.
+  - id: I29
+    rule: >
+      source_quality, source_consistency, translation_fidelity and
+      target_language_quality are separate responsibilities with explicit
+      attribution; never merged into a single translation_quality.
+
+forbidden:
+  - modifying_source_during_review
+  - reusing_review_across_source_versions
+  - verdict_from_text_origin
+  - keyword_blacklist_as_verdict
+  - pass_by_source_author_self_review
+  - merging_source_and_translation_quality
+  - attributing_inherited_source_issue_to_translation
+  - target_locale_or_translation_fields_in_this_contract
