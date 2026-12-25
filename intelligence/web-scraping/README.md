@@ -7,6 +7,7 @@
 - [`adaptive-parsing.md`](adaptive-parsing.md)：自適應解析 — 當網站結構變動時自動重新定位元素
 - [`anti-bot-bypass.md`](anti-bot-bypass.md)：Anti-bot Bypass 技術 — 繞過 Cloudflare、reCAPTCHA 等保護（含 L4–L6 **session-first**）
 - [`login-challenge-text-routing.md`](login-challenge-text-routing.md)：登入挑戰**文案優先**分流（email OTP／SMS／TOTP／identity）；禁止 TOTP 誤填郵箱碼
+- [`scheduled-crawl-operations.md`](scheduled-crawl-operations.md)：定期爬蟲採集與人機協作實戰（雲端機房出口與 IP 輪替取捨、防指紋瀏覽器 CDP 分頁紀律、人機驗證狀態機閉環、分頁判定與磁碟背壓）
 
 ## Related feedback
 
